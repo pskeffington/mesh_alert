@@ -17,7 +17,24 @@ LABELS = ('drone', 'aircraft', 'vehicle', 'machinery', 'ambient', 'unknown')
 SIZE = 3 * 16000 * 2
 
 
-def classify(data, model, port):
+PROVIDERS = ('input_audio', 'audio_url', 'fft')
+
+
+def unique_object(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError('duplicate field')
+    return obj
+
+
+def classify(data, model, port, provider='input_audio'):
+    if len(data) != SIZE or provider not in PROVIDERS:
+        raise ValueError('invalid clip or provider')
+    if provider == 'fft':
+        from rotor import score
+        hits = sum(score(data[i:i+32000]) >= 5 for i in range(0, SIZE, 32000))
+        return 'drone' if hits >= 2 else 'ambient'
+
     buf = io.BytesIO()
     with wave.open(buf, 'wb') as wav:
         wav.setparams((1, 2, 16000, 0, 'NONE', ''))
@@ -29,6 +46,8 @@ def classify(data, model, port):
          'Use drone only for a distinct multirotor drone sound. If uncertain use unknown. '
          'Return exactly one lowercase word from ' + ', '.join(LABELS)}
     ]
+    if provider == 'audio_url':
+        content[0] = {'type': 'audio_url', 'audio_url': {'url': 'data:audio/wav;base64,' + audio}}
     body = json.dumps(dict(model=model, temperature=0, max_tokens=12, stream=False,
                            messages=[dict(role='user', content=content)]))
     conn = HTTPConnection('127.0.0.1', port, timeout=6)
@@ -37,7 +56,22 @@ def classify(data, model, port):
         res = conn.getresponse()
         if res.status != 200:
             raise ValueError(f'HTTP {res.status}')
-        label = json.loads(res.read(16384))['choices'][0]['message']['content']
+        raw = res.read(16385)
+        if len(raw) > 16384 or res.length:
+            raise ValueError('invalid response size')
+        reply = json.loads(raw, object_pairs_hook=unique_object)
+        if not isinstance(reply, dict) or 'error' in reply:
+            raise ValueError('invalid response')
+        choices = reply['choices']
+        if not isinstance(choices, list) or len(choices) != 1:
+            raise ValueError('ambiguous response')
+        choice = choices[0]
+        message = choice['message']
+        if (choice.get('finish_reason') != 'stop' or choice.get('error')
+                or message.get('refusal') or message.get('tool_calls')
+                or message.get('role', 'assistant') != 'assistant'):
+            raise ValueError('incomplete response')
+        label = message['content']
         if not isinstance(label, str) or label.strip() not in LABELS:
             raise ValueError('invalid label')
         return label.strip()
@@ -93,13 +127,13 @@ def run(stream, args, radio=None):
     while (item := clips.get()) is not None:
         seq, stamp, data = item
         row = dict(station=args.station, clip=seq, skipped=seq-last-1,
-                   utc=datetime.now(timezone.utc).isoformat(), model=args.model)
+                   utc=datetime.now(timezone.utc).isoformat(), model=args.model, provider=args.provider)
         last = seq
         try:
-            label = classify(data, args.model, args.ai_port)
-        except (OSError, ValueError, LookupError, TypeError, http.client.HTTPException) as exc:
+            label = classify(data, args.model, args.ai_port, args.provider)
+        except (OSError, ValueError, LookupError, TypeError, RecursionError, http.client.HTTPException) as exc:
             label = 'unavailable'
-            row['error'] = str(exc) if type(exc) is ValueError else type(exc).__name__
+            row['error'] = type(exc).__name__
         now = time.monotonic()
         row['age_ms'] = round((now-stamp)*1000)
         if now - stamp > 6:
@@ -123,6 +157,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--station', default='A01')
     parser.add_argument('--ai-port', type=int, default=8000)
+    parser.add_argument('--provider', choices=PROVIDERS, default='input_audio')
     parser.add_argument('--model', default='Qwen/Qwen2-Audio-7B-Instruct')
     parser.add_argument('--port')
     parser.add_argument('--channel', type=int, choices=range(8))
