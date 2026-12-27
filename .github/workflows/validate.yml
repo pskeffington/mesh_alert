@@ -31,3 +31,11 @@ jobs:
           python -m venv "$RUNNER_TEMP/audit"
           "$RUNNER_TEMP/audit/bin/pip" install pip-audit==2.9.0
           "$RUNNER_TEMP/audit/bin/pip-audit" --no-deps --disable-pip -r "$RUNNER_TEMP/dependencies.txt"
+      - name: Exercise systemd recovery with generated audio
+        if: matrix.python == '3.14'
+        timeout-minutes: 4
+        run: |
+          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+          sudo systemctl start "user@$(id -u).service"
+          systemd-analyze --user verify deploy/systemd/mesh-alert.service
+          python tests/service_recovery.py
