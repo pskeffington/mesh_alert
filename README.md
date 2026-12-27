@@ -2,6 +2,12 @@
 
 Automated mesh-drone alert system for Linux. An audio-capable local Qwen model listens to three-second clips and classifies each as drone, aircraft, vehicle, machinery, ambient or unknown. Two consecutive drone labels trigger one unconfirmed advisory. The microphone runs continuously. No text transcription or FFT prefilter is required.
 
+## Primary build feature: authorized audio URLs
+
+In addition to local microphones, the first release must accept operator-configured audio-capable UniFi Protect or comparable network stream URLs. The operator should be able to supply and replace an approved URL through protected local configuration, with a non-sensitive source alias, without changing classifier code. Credentials and addresses are never committed, logged or included in advisory messages.
+
+**Status:** Network URL ingestion is a required, pending implementation. The current source accepts local ALSA microphone input only. Compatibility with particular devices and URL protocols must be established using authorized test feeds. See the [integration acceptance sequence](ROADMAP.md#primary-build-requirement--authorized-audio-url-input).
+
 ## Start locally
 
 Install FFmpeg with ALSA support and Python 3.11+. Clone into ~/mesh_alert. On the same host, start a compatible audio server in its own GPU environment. Example for [vLLM](https://docs.vllm.ai/en/latest/models/supported_models/) with locally available weights or initial model download
