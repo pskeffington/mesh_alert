@@ -4,30 +4,21 @@ Automated mesh-drone alert system for Linux. An audio-capable local Qwen model l
 
 ## Start locally
 
-Install FFmpeg with ALSA support and Python 3.11+. Clone into ~/mesh_alert. On the same host, start a compatible audio server in its own GPU environment. Example for [vLLM](https://docs.vllm.ai/en/latest/models/supported_models/) with locally available weights or initial model download
-
-```bash
-vllm serve Qwen/Qwen2-Audio-7B-Instruct --host 127.0.0.1 --port 8000
-```
-
-In another terminal
+Use [installation and removal](docs/installation.md) and [qualify a local runtime](docs/model-compatibility.md) before service use. A compatible server must already be listening on loopback. No model is bundled.
 
 ```bash
 cd ~/mesh_alert
-python3 -m venv .venv
+bash scripts/install.sh
 source .venv/bin/activate
-python -m pip install numpy==2.3.5
-python -m unittest -v
 MIC=default bash watch.sh --station A01
 ```
 
-NumPy supports the [optional baseline](BASELINE.md) and its tests. The main monitor uses Python's standard library. Select an ALSA device with MIC. Use --model and --ai-port for another local audio model exposing /v1/chat/completions with input_audio WAV support. A working text generation endpoint alone is insufficient. Disable server request logging where needed. Audio stays in memory in the monitor and goes to the loopback server. Use a trusted local server with appropriate retention settings.
+See [configuration](docs/configuration.md), [hardware](docs/hardware.md), [architecture](docs/architecture.md), [testing](docs/testing.md), [evaluation](docs/evaluation.md) and [troubleshooting](docs/troubleshooting.md).
 
 ## Persistent monitoring
 
 ```bash
-mkdir -p ~/.config/systemd/user
-cp mesh-alert.service ~/.config/systemd/user/
+bash scripts/install.sh
 systemctl --user daemon-reload
 systemctl --user enable --now mesh-alert.service
 journalctl --user -u mesh-alert.service -f
@@ -35,11 +26,11 @@ journalctl --user -u mesh-alert.service -f
 
 The user service starts at login and restarts on exit. For unattended boot configure user lingering, device permissions and separate startup for the inference server. Verify microphone access after logout. Stop with `systemctl --user disable --now mesh-alert.service`.
 
-Each JSON line includes clip number, skipped count, classification, UTC and age since capture completed. The newest pending clip replaces an older one if inference falls behind. Gaps interrupt confirmation. Results older than six seconds are discarded. Unavailable or invalid inference suppresses alerts and retries on the next clip. Investigate missing logs, skipped clips or unavailable labels. Four consecutive known non-drone clips rearm the monitor. Cooldown is 120 seconds. Restart clears this state.
+Each JSON line includes clip number, skipped count, classification, UTC and age since capture completed. The newest pending clip replaces an older one if inference falls behind. Gaps interrupt confirmation. Results older than six seconds are discarded. Unavailable or invalid inference suppresses alerts and retries on the next clip. Investigate missing logs, skipped clips or unavailable labels. Four consecutive known non-drone clips rearm the monitor. Cooldown is 120 seconds. The service persists the active latch and cooldown. Manual runs without STATE_DIRECTORY reset them.
 
 ## Optional Meshtastic broadcast
 
-Dry run is the default. Configure a shared private channel and region on both radios first. Install `python -m pip install 'meshtastic>=2,<3'` inside .venv. After confirming the actual channel and serial device, set ~/.config/mesh-alert.env using these example values
+Dry run is the default. Configure a shared private channel and region on both radios first. Install `python -m pip install -r requirements-radio.txt` inside .venv. After confirming the actual channel and serial device, set ~/.config/mesh-alert.env using these example values
 
 ```ini
 MIC=default
