@@ -75,6 +75,14 @@ class ReliabilityTests(unittest.TestCase):
         with patch('time.monotonic', return_value=json.loads(health.read_text())['completed']+30):
             self.assertEqual(check(health)['state'], 'stalled')
 
+    def test_fractional_deadline(self):
+        path = self.root / 'health.json'
+        completed = 2.001
+        path.write_text(json.dumps(dict(completed=completed, state='ok')))
+        for delta, state in [(-1, 'stalled'), (29.999, 'ok'), (30, 'stalled')]:
+            with patch('time.monotonic', return_value=completed + delta):
+                self.assertEqual(check(path)['state'], state)
+
     def test_slow_consumer_keeps_only_latest_full_clip(self):
         # Reuse one synthetic window. This tests backlog, not elapsed uptime.
         eof = threading.Event()

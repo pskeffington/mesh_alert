@@ -82,7 +82,8 @@ class Reliability:
 def check(path):
     try:
         report = json.loads(path.read_text())
-        if not 0 <= time.monotonic() - report.pop('completed') < 30:
+        completed = report.pop('completed')
+        if not completed <= time.monotonic() < completed + 30:
             report['state'] = 'stalled'
         if report['state'] in ('ok', 'degraded', 'stalled'):
             return report
