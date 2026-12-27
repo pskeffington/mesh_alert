@@ -1,4 +1,4 @@
-"""Continuous audio classification via a loopback multimodal server."""
+"""Continuous audio classification via a local or private LAN multimodal server."""
 import argparse
 import base64
 import io
@@ -13,6 +13,7 @@ import wave
 from datetime import datetime, timezone
 from http.client import HTTPConnection
 
+import lan
 from reliability import Reliability
 
 LABELS = ('drone', 'aircraft', 'vehicle', 'machinery', 'ambient', 'unknown')
@@ -29,7 +30,7 @@ def unique_object(pairs):
     return obj
 
 
-def classify(data, model, port, provider='input_audio'):
+def classify(data, model, port, provider='input_audio', endpoint=None):
     if len(data) != SIZE or provider not in PROVIDERS:
         raise ValueError('invalid clip or provider')
     if provider == 'fft':
@@ -41,7 +42,7 @@ def classify(data, model, port, provider='input_audio'):
     with wave.open(buf, 'wb') as wav:
         wav.setparams((1, 2, 16000, 0, 'NONE', ''))
         wav.writeframes(data)
-    return request_label(buf.getvalue(), model, port, provider)
+    return request_label(buf.getvalue(), model, port, provider, endpoint)
 
 
 class ServerRejected(ValueError):
@@ -50,7 +51,7 @@ class ServerRejected(ValueError):
         super().__init__(f'HTTP {status}')
 
 
-def request_label(wav_bytes, model, port, provider):
+def request_label(wav_bytes, model, port, provider, endpoint=None):
     audio = base64.b64encode(wav_bytes).decode()
     content = [
         {'type': 'input_audio', 'input_audio': {'data': audio, 'format': 'wav'}},
@@ -62,7 +63,7 @@ def request_label(wav_bytes, model, port, provider):
         content[0] = {'type': 'audio_url', 'audio_url': {'url': 'data:audio/wav;base64,' + audio}}
     body = json.dumps(dict(model=model, temperature=0, max_tokens=12, stream=False,
                            messages=[dict(role='user', content=content)]))
-    conn = HTTPConnection('127.0.0.1', port, timeout=6)
+    conn = endpoint(port) if endpoint else HTTPConnection('127.0.0.1', port, timeout=6)
     try:
         conn.request('POST', '/v1/chat/completions', body, {'Content-Type':'application/json'})
         res = conn.getresponse()
@@ -151,7 +152,7 @@ def run(stream, args, radio=None):
                    utc=datetime.now(timezone.utc).isoformat(), model=args.model, provider=args.provider)
         last = seq
         try:
-            label = classify(data, args.model, args.ai_port, args.provider)
+            label = classify(data, args.model, args.ai_port, args.provider, args.endpoint)
         except (OSError, ValueError, LookupError, TypeError, RecursionError, http.client.HTTPException) as exc:
             label = 'unavailable'
             row['error'] = type(exc).__name__
@@ -187,40 +188,78 @@ def run(stream, args, radio=None):
 
 def configuration(argv=None):
     parser = argparse.ArgumentParser(allow_abbrev=False)
-    parser.add_argument('--check-config', action='store_true')
+    checks = parser.add_mutually_exclusive_group()
+    checks.add_argument('--check-config', action='store_true')
+    checks.add_argument('--check-radio', action='store_true')
+    lan.add_ai_options(parser)
     parser.add_argument('--station', default='A01')
     parser.add_argument('--ai-port', type=int, default=8000)
     parser.add_argument('--provider', choices=PROVIDERS, default='input_audio')
     parser.add_argument('--model', default='Qwen/Qwen2-Audio-7B-Instruct')
-    parser.add_argument('--port')
+    transport = parser.add_mutually_exclusive_group()
+    transport.add_argument('--port')
+    transport.add_argument('--tcp', type=lan.private_ipv4)
     parser.add_argument('--channel', type=int, choices=range(8))
     args = parser.parse_args(argv)
     if not re.fullmatch('[A-Za-z0-9_-]{1,16}', args.station) or not 1 <= args.ai_port <= 65535:
         parser.error('invalid station or AI port')
-    if bool(args.port) != (args.channel is not None):
-        parser.error('specify both port and channel for live alerts')
+    selected = bool(args.port or args.tcp)
+    if args.check_radio:
+        if not selected or args.channel is not None:
+            parser.error('check requires a radio transport without a channel')
+    elif selected != (args.channel is not None):
+        parser.error('specify one radio transport and a channel for live alerts')
     if args.port is not None and not re.fullmatch(r'/dev/(?:tty(?:ACM|USB)\d+|serial/by-(?:id|path)/[\w.:+-]+)', args.port):
         parser.error('expected a local USB serial device')
     if not re.fullmatch(r'[A-Za-z0-9_./:+-]{1,256}', args.model):
         parser.error('invalid model')
     if args.provider == 'fft':
-        if args.port:
+        if selected:
             parser.error('experimental CPU baseline is dry-run only')
         args.model = 'rotor.score'
+    try:
+        args.endpoint = lan.endpoint(args)
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+    if args.endpoint and args.provider == 'fft':
+        parser.error('FFT runs on the capture host only')
     return args
 
 
-if __name__ == '__main__':
-    args = configuration()
-    if args.check_config:
-        print('configuration valid')
-        sys.exit(0)
-    radio = None
+def open_radio(args):
+    if args.tcp:
+        from meshtastic.tcp_interface import TCPInterface
+        return TCPInterface(hostname=args.tcp, portNumber=4403, timeout=12, noNodes=True)
     if args.port:
         from meshtastic.serial_interface import SerialInterface
-        radio = SerialInterface(devPath=args.port)
+        return SerialInterface(devPath=args.port)
+    return None
+
+
+def main(argv=None):
+    args = configuration(argv)
+    if args.check_config:
+        print('configuration valid')
+        return 0
+    radio = None
     try:
+        radio = open_radio(args)
+        if args.check_radio:
+            if not radio.isConnected.is_set():
+                raise ConnectionError('handshake incomplete')
+            print(json.dumps(dict(radio='connected', transport='tcp' if args.tcp else 'serial')))
+            return 0
         run(sys.stdin.buffer, args, radio)
+        return 0
+    except Exception as exc:
+        if not args.check_radio:
+            raise
+        print(json.dumps(dict(radio='unavailable', error=type(exc).__name__)))
+        return 1
     finally:
         if radio is not None:
             radio.close()
+
+
+if __name__ == '__main__':
+    sys.exit(main())

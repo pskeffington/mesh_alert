@@ -8,6 +8,7 @@ from collections import Counter
 from pathlib import Path
 import wave
 
+import lan
 from monitor import Gate, LABELS, SIZE, classify
 
 CATEGORIES = dict(drone='drone', aircraft='aircraft', traffic='vehicle',
@@ -129,7 +130,12 @@ def main():
     parser.add_argument('--port', type=int, default=8000)
     parser.add_argument('--fft', action='store_true')
     parser.add_argument('--test-sha256', help='unlock independent test with frozen manifest digest')
+    lan.add_ai_options(parser)
     args = parser.parse_args()
+    try:
+        endpoint = lan.endpoint(args)
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
     raw = args.manifest.read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
     root = args.manifest.resolve().parent
@@ -147,10 +153,12 @@ def main():
         parser.error('missing selected split or invalid port')
     results = {}
     for model in args.model:
-        results['model/' + model] = evaluate(root, selected, lambda pcm: classify(pcm, model, args.port))
+        results['model/' + model] = evaluate(root, selected, lambda pcm: classify(pcm, model, args.port, endpoint=endpoint))
     if args.fft:
         results['fft'] = evaluate(root, selected, fft, binary=True)
-    print(json.dumps(dict(manifest_sha256=digest, coverage=coverage, split=split, results=results),
+    print(json.dumps(dict(manifest_sha256=digest, coverage=coverage, split=split,
+                          model_transport=('lan-tls' if endpoint else 'loopback') if args.model else None,
+                          results=results),
                      sort_keys=True, indent=2))
     return int(any(r['unavailable'] for r in results.values()))
 

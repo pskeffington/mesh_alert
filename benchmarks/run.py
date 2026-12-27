@@ -11,6 +11,7 @@ import wave
 from collections import Counter
 from pathlib import Path
 
+import lan
 from monitor import PROVIDERS, SIZE, classify
 
 
@@ -31,7 +32,14 @@ def main():
     parser.add_argument('--runtime', required=True)
     parser.add_argument('--count', type=int, default=30)
     parser.add_argument('--gpu', type=Path, default=Path('/sys/class/drm/card1/device'))
+    lan.add_ai_options(parser)
     args = parser.parse_args()
+    try:
+        endpoint = lan.endpoint(args)
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+    if not 1 <= args.port <= 65535 or (args.provider == 'fft' and endpoint):
+        parser.error('invalid port or LAN endpoint for FFT')
     if not 1 <= args.count <= 10000:
         parser.error('count must be 1..10000')
     with wave.open(args.wav) as stream:
@@ -46,15 +54,15 @@ def main():
     start = time.perf_counter()
     for _ in range(args.count):
         before = time.perf_counter()
-        label = classify(pcm, args.model, args.port, args.provider)
+        label = classify(pcm, args.model, args.port, args.provider, endpoint)
         timings.append((time.perf_counter() - before) * 1000)
         labels[label] += 1
-        if args.provider != 'fft':
+        if args.provider != 'fft' and endpoint is None:
             busy.append(sample(args.gpu / 'gpu_busy_percent'))
             memory.append(sample(args.gpu / 'mem_info_vram_used'))
     elapsed = time.perf_counter() - start
     timings.sort()
-    print(json.dumps(dict(commit=commit, provider=args.provider, revision=args.revision,
+    print(json.dumps(dict(commit=commit, transport='lan-tls' if endpoint else 'local', provider=args.provider, revision=args.revision,
                           model=args.model if args.provider != 'fft' else 'rotor.score',
                           runtime=args.runtime, python=platform.python_version(),
                           pcm_sha256=hashlib.sha256(pcm).hexdigest(), labels=labels,
