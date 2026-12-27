@@ -2,11 +2,13 @@ import configparser
 import json
 import os
 from pathlib import Path
+import queue
+import threading
 import tempfile
 import unittest
 from unittest.mock import patch
 
-from monitor import Gate
+from monitor import Gate, SIZE, capture
 from reliability import Reliability, check
 
 
@@ -72,6 +74,32 @@ class ReliabilityTests(unittest.TestCase):
         self.assertEqual(check(health)['state'], 'ok')
         with patch('time.monotonic', return_value=json.loads(health.read_text())['completed']+30):
             self.assertEqual(check(health)['state'], 'stalled')
+
+    def test_slow_consumer_keeps_only_latest_full_clip(self):
+        # Reuse one synthetic window. This tests backlog, not elapsed uptime.
+        eof = threading.Event()
+        clips = queue.Queue(maxsize=1)
+        data = bytes(SIZE)
+
+        class Source:
+            remaining = 28800
+
+            def read(self, size):
+                if self.remaining:
+                    self.remaining -= 1
+                    return data
+                eof.set()
+                return b'partial'
+
+        producer = threading.Thread(target=capture, args=(Source(), clips), daemon=True)
+        producer.start()
+        self.assertTrue(eof.wait(10))
+        sequence, _, payload = clips.get(timeout=1)
+        self.assertEqual(sequence, 28800)
+        self.assertIs(payload, data)
+        self.assertIsNone(clips.get(timeout=1))
+        producer.join(timeout=1)
+        self.assertFalse(producer.is_alive())
 
     def test_service(self):
         root = Path(__file__).resolve().parents[1]
