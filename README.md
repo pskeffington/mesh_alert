@@ -49,3 +49,7 @@ Prototype only. No field accuracy or range established. See [roadmap](ROADMAP.md
 ## Local observation contract (proposed)
 
 See the [classifier, advisory and direction contract](docs/classification-alert-contract.md) for typed local observations and implementation acceptance criteria. Current mono audio does not establish bearing. Local qualitative human notes are separate from classification and are not broadcast.
+
+## Localized offline review
+
+Generate a static local observation report in English, Hebrew or Ukrainian from an authorized saved JSONL log. See [localized offline review](docs/localization.md). This presentation-only feature preserves existing model labels, log schema and radio messages.
