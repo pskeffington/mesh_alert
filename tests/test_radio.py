@@ -40,6 +40,46 @@ class RadioTests(unittest.TestCase):
         self.replay(['drone']*2, self.radio)
         self.radio.sendText.assert_called_once()
 
+    def test_official_client_encoded_advisory(self):
+        import importlib.util
+        if importlib.util.find_spec('meshtastic') is None:
+            self.skipTest('optional client absent')
+        from meshtastic.protobuf import mesh_pb2, portnums_pb2
+        from meshtastic.serial_interface import SerialInterface
+
+        class InMemoryRadio:
+            # Bind the installed client's encoders only. No serial constructor,
+            # reader, transmitter or real transport exists on this object.
+            sendText = SerialInterface.sendText
+            sendData = SerialInterface.sendData
+            _sendPacket = SerialInterface._sendPacket
+            myInfo = None
+            noProto = False
+            localNode = Mock()
+            localNode.localConfig.lora.hop_limit = 3
+            isConnected = Mock()
+            isConnected.is_set.return_value = True
+            _generatePacketId = Mock(return_value=1)
+
+            def __init__(self):
+                self.frames = []
+
+            def _sendToRadio(self, frame):
+                self.frames.append(frame.SerializeToString())
+
+        client = InMemoryRadio()
+        self.args.channel = 7
+        rows = self.replay(['drone', 'drone', 'drone'], client)
+        self.replay(['drone', 'drone'], client)
+        self.assertEqual(len(client.frames), 1)
+        packet = mesh_pb2.ToRadio.FromString(client.frames[0]).packet
+        self.assertEqual(packet.channel, 7)
+        self.assertEqual(packet.to, 0xffffffff)
+        self.assertFalse(packet.want_ack)
+        self.assertEqual(packet.decoded.portnum, portnums_pb2.PortNum.TEXT_MESSAGE_APP)
+        self.assertEqual(packet.decoded.payload,
+                         f'A01 POSSIBLE DRONE audio {rows[1]["utc"]} VERIFY'.encode('ascii'))
+
     def test_failed_send_never_replayed(self):
         self.radio.sendText.side_effect = TimeoutError
         with self.assertRaises(ConnectionError):

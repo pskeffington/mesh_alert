@@ -64,3 +64,7 @@ date -u +%FT%TZ >> "$samples"
 ## Disposable systemd integration test
 
 On a GitHub-hosted Ubuntu runner the Python 3.14 job verifies the unit and starts a uniquely named copy under the runner's user manager. The fixture substitutes checkout, state and runtime paths and replaces user settings with dry-run flags. A PATH shim feeds paced FFmpeg generated audio. A loopback HTTP fixture checks nonempty WAV input and returns a fixed label. The job interrupts that server, terminates the test producer and stops the service processes to trigger the actual 30-second watchdog. It checks recovery through health, systemd restart counters and persisted state. No physical microphone, model, serial port or real notification is involved. The test neither enables a service at boot nor uses the operator's configuration.
+
+## Meshtastic message encoding
+
+With the pinned radio profile installed, `python -m unittest tests.test_radio -v` exercises the official client's text, data and packet encoding methods. A memory-only transport captures the serialized ToRadio envelope. The test decodes it and checks the configured channel, destination, application port, acknowledgement flag, exact advisory bytes and suppression across restart. No serial client is constructed. Private channel selection, USB recovery and actual delivery still require [authorized paired testing](hardware.md).
