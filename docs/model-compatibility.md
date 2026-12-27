@@ -19,3 +19,14 @@ python -m benchmarks.run /private/control.wav --provider input_audio --revision 
 ```
 
 Repeat per provider and recording. The first request is included. Percentiles use nearest rank. Throughput includes post-request sampling. RSS covers the client only. AMD sysfs samples are device-wide after each request, can miss short bursts and cannot prove GPU execution. Use --gpu to select the DRM device directory. Compare against idle and correlate the server PID's DRM fdinfo engine counter deltas and memory with backend logs. Check CPU offload and monitor server RSS separately. Require p95 below 3000 ms plus an hour of live dry-run capture with zero drops. Keep failed attempts and unavailable counts alongside timings.
+
+### Audio transport preflight
+
+Before selecting an endpoint, use two distinct authorized recordings with contrasting known content. Run outside the live service.
+
+```bash
+python -m benchmarks.probe /private/first.wav /private/second.wav \
+  --provider input_audio --revision "$WEIGHT_SHA" --runtime "$SERVER_BUILD"
+```
+
+The probe requires a valid classification, HTTP 400, 415 or 422 for a malformed WAV of equal size, and another valid classification. It fails on text-only endpoints that accept the malformed payload, server errors and throttling. Repeat with `--provider audio_url` if required. Compare the emitted labels to known content. Even a successful transport probe only establishes selective rejection at the endpoint. An unrelated validation error can produce a similar status, and an audio decoder can be present even when the model ignores audio. Confirm preprocessing, model inputs and GPU activity independently.
