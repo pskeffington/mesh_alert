@@ -13,6 +13,8 @@ import wave
 from datetime import datetime, timezone
 from http.client import HTTPConnection
 
+from reliability import Reliability
+
 LABELS = ('drone', 'aircraft', 'vehicle', 'machinery', 'ambient', 'unknown')
 SIZE = 3 * 16000 * 2
 
@@ -123,6 +125,7 @@ def run(stream, args, radio=None):
     clips = queue.Queue(maxsize=1)
     threading.Thread(target=capture, args=(stream, clips), daemon=True).start()
     gate = Gate()
+    health = Reliability(args.station, gate, live=radio is not None)
     last = 0
     while (item := clips.get()) is not None:
         seq, stamp, data = item
@@ -139,7 +142,15 @@ def run(stream, args, radio=None):
         if now - stamp > 6:
             label = 'stale'
         row['label'] = label
-        if gate.update(seq, label, now):
+        row['radio'] = 'disabled'
+        if radio is not None:
+            if not radio.isConnected.is_set():
+                row['radio'] = 'disconnected'
+                health.record(row)
+                print(json.dumps(row), flush=True)
+                raise ConnectionError('radio disconnected')
+            row['radio'] = 'connected'
+        if health.update(seq, label, now):
             msg = f'{args.station} POSSIBLE DRONE audio {row["utc"]} VERIFY'
             row.update(alert=msg, status='dry-run')
             if radio is not None:
@@ -148,24 +159,44 @@ def run(stream, args, radio=None):
                     row['status'] = 'submitted'
                 except Exception:
                     row['status'] = 'failed'
+                    row['radio'] = 'disconnected'
+                    health.record(row)
                     print(json.dumps(row), flush=True)
-                    raise
+                    raise ConnectionError('radio submission failed') from None
+        health.record(row)
         print(json.dumps(row), flush=True)
 
 
-if __name__ == '__main__':
-    parser = argparse.ArgumentParser()
+def configuration(argv=None):
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    parser.add_argument('--check-config', action='store_true')
     parser.add_argument('--station', default='A01')
     parser.add_argument('--ai-port', type=int, default=8000)
     parser.add_argument('--provider', choices=PROVIDERS, default='input_audio')
     parser.add_argument('--model', default='Qwen/Qwen2-Audio-7B-Instruct')
     parser.add_argument('--port')
     parser.add_argument('--channel', type=int, choices=range(8))
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if not re.fullmatch('[A-Za-z0-9_-]{1,16}', args.station) or not 1 <= args.ai_port <= 65535:
         parser.error('invalid station or AI port')
     if bool(args.port) != (args.channel is not None):
         parser.error('specify both port and channel for live alerts')
+    if args.port is not None and not re.fullmatch(r'/dev/(?:tty(?:ACM|USB)\d+|serial/by-(?:id|path)/[\w.:+-]+)', args.port):
+        parser.error('expected a local USB serial device')
+    if not re.fullmatch(r'[A-Za-z0-9_./:+-]{1,256}', args.model):
+        parser.error('invalid model')
+    if args.provider == 'fft':
+        if args.port:
+            parser.error('experimental CPU baseline is dry-run only')
+        args.model = 'rotor.score'
+    return args
+
+
+if __name__ == '__main__':
+    args = configuration()
+    if args.check_config:
+        print('configuration valid')
+        sys.exit(0)
     radio = None
     if args.port:
         from meshtastic.serial_interface import SerialInterface
