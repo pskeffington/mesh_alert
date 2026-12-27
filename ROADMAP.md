@@ -10,3 +10,7 @@
 | M5 Release | Isolated core install tested | Pin validated server and client environments, automate Linux tests and document rollback |
 
 Do not infer accuracy from synthetic tests. Keep recordings and local configuration outside Git. Evaluate model changes against the same held-out sessions.
+
+## M3-A — Local observation contract (proposed)
+
+See [classifier, advisory and direction contract](docs/classification-alert-contract.md) and [typed local observation schema](contracts/observation.v1.schema.json). Exit: adapter contract regression review; unchanged existing radio text and gate; invalid input fails closed; unattended mono direction remains unknown. Optional qualitative human notes are local only. Field direction measurement, quantitative bearing, deployment and radio changes remain outside this pass.
