@@ -52,3 +52,7 @@ Any future quantitative environmental direction sensor requires its own independ
 4. Preserve unit tests, shell syntax and `git diff --check` as acceptance gates. Tests with synthetic input establish contract behavior, not field performance. On-device/model/radio qualification requires separate operator approval and remains pending.
 
 **Non-goals:** runtime or hardware changes, field accuracy claims, automated directional estimation of aircraft, automated actions, and new broadcast formats. No private settings or recordings belong in Git.
+
+### Offline schema check
+
+In an isolated development environment with Python and the optional `jsonschema` validator installed, run `python3 contracts/check_observation.py`. This checks the schema itself and 22 synthetic positive/negative cases, with explicit UTC calendar validation; it does not import the monitor or open a connection. See [the validation receipt](evidence/observation-contract.md). The checker is not an operational dependency.
