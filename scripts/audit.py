@@ -43,7 +43,8 @@ def main():
         license_id = license_name(package.metadata)
         if not license_id:
             # Older bundled setuptools can ship only a dist-info LICENSE.
-            license_text = package.read_text('LICENSE') or ''
+            license_text = (package.read_text('licenses/LICENSE')
+                            or package.read_text('LICENSE') or '')
             if ('Permission is hereby granted, free of charge' in license_text
                     and 'THE SOFTWARE IS PROVIDED "AS IS"' in license_text):
                 license_id = 'MIT-like (review bundled LICENSE)'
