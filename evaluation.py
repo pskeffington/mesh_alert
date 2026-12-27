@@ -81,7 +81,7 @@ def evaluate(root, rows, predict, binary=False):
                 label = predict(pcm)
                 if label not in LABELS:
                     raise ValueError('invalid prediction')
-            except (OSError, ValueError, LookupError, TypeError, http.client.HTTPException) as exc:
+            except (OSError, ValueError, LookupError, TypeError, RecursionError, http.client.HTTPException) as exc:
                 errors[type(exc).__name__] += 1
                 label = 'unavailable'
             if binary:
@@ -119,8 +119,7 @@ def evaluate(root, rows, predict, binary=False):
 
 
 def fft(pcm):
-    from rotor import score
-    return 'drone' if sum(score(pcm[i:i+32000]) >= 5 for i in range(0, SIZE, 32000)) >= 2 else 'ambient'
+    return classify(pcm, 'rotor.score', 0, 'fft')
 
 
 def main():

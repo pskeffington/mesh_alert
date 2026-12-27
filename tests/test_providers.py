@@ -31,7 +31,10 @@ class Providers(unittest.TestCase):
         response.status, response.length = 200, 0
         good = '{"choices":[{"finish_reason":"stop","message":{"content":"drone"}}]}'
         for raw in (good.replace('stop', 'length'), good.replace('"stop"', 'null'),
-                    good.replace('drone', 'drone!'), '{"error":{},' + good[1:],
+                    good.replace('drone', 'drone!'),
+                    good.replace('{"content":"drone"}', 'null'),
+                    good.replace('"message"', '"error":{},"message"'),
+                    good.replace('"content"', '"error":{},"content"'), '{"error":{},' + good[1:],
                     '{"choices":[],' + good[1:], good + ' '*16384, '{}', 'null'):
             response.read.return_value = raw.encode()
             with self.assertRaises((ValueError, KeyError)):

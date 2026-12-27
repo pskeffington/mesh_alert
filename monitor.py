@@ -68,8 +68,11 @@ def classify(data, model, port, provider='input_audio'):
         if not isinstance(choices, list) or len(choices) != 1:
             raise ValueError('ambiguous response')
         choice = choices[0]
+        if not isinstance(choice, dict) or not isinstance(choice.get('message'), dict):
+            raise ValueError('invalid message')
         message = choice['message']
-        if (choice.get('finish_reason') != 'stop' or choice.get('error')
+        if (choice.get('finish_reason') != 'stop' or choice.get('error') is not None
+                or message.get('error') is not None
                 or message.get('refusal') or message.get('tool_calls')
                 or message.get('role', 'assistant') != 'assistant'):
             raise ValueError('incomplete response')
@@ -114,6 +117,7 @@ def capture(stream, clips):
             if clips.full():
                 try:
                     clips.get_nowait()
+                    clips.task_done()
                 except queue.Empty:
                     pass
             clips.put((seq, time.monotonic(), data))
@@ -127,7 +131,11 @@ def run(stream, args, radio=None):
     gate = Gate()
     health = Reliability(args.station, gate, live=radio is not None)
     last = 0
-    while (item := clips.get()) is not None:
+    while True:
+        item = clips.get()
+        clips.task_done()
+        if item is None:
+            break
         seq, stamp, data = item
         row = dict(station=args.station, clip=seq, skipped=seq-last-1,
                    utc=datetime.now(timezone.utc).isoformat(), model=args.model, provider=args.provider)
