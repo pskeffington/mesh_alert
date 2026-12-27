@@ -45,3 +45,13 @@ Archive the command, revisions, exit status and reviewed aggregate JSON together
 Confusion rows are truth and columns are predictions. Unknown and unavailable remain in support. Undefined rates are null. Drone false positive rate uses all negative clips. False advisories per hour use negative audio duration. Each contiguous run of drone truth is one event. Recall counts runs with an advisory during that run. First-alert times measure seconds from event onset to the first advisory clip end for detected runs only.
 
 All classifiers share the monitor gate, reset per session on a simulated three-second clock. FFT votes positive when at least two one-second harmonic scores reach five. Compare binary drone metrics across models. This adaptation differs from the original one-second baseline gate. Offline replay excludes capture gaps, inference delay and radio delivery. Short sessions, class imbalance, weather, microphone placement and correlated environments can bias rates. Publish durations, coverage gaps, conditions and limitations alongside metrics.
+
+## Optional ESC-50 preparation
+
+Only with an authorized noncommercial local copy of [Karol J. Piczak's ESC-50](https://github.com/karolpiczak/ESC-50#license), retain the upstream attribution file and record permission, source revision and purpose. This explicit offline command writes derived WAVs to a new private directory outside Git. Monitoring never calls it.
+
+```bash
+python prepare_esc.py /private/ESC-50 /private/review --permission "$REVIEW_REFERENCE"
+```
+
+The importer takes seconds 1–4 of dog, wind, rain, washing machine, airplane, car horn and clock tick examples. Folds 1–3 train, 4 validates and 5 stays reserved. Review candidates.json against the audio before promoting labels. A crop may omit its tagged sound. Horns alone poorly represent traffic. These short clips cannot establish sustained event recall. Supplement with independent authorized continuous sessions including speech and confirmed flights in all splits. Keep test review separate from model tuning. Prior model training may overlap public datasets. No ESC-50 clips or permission records are bundled.
