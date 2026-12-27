@@ -2,7 +2,11 @@
 
 Report suspected vulnerabilities privately to the repository owner via GitHub private vulnerability reporting if enabled. Otherwise request a private contact without disclosing exploit details. Include the tested SHA and a synthetic reproduction. Omit recordings, identifiers, radio keys, credentials and private configuration.
 
-Use an unprivileged dedicated account, trusted device access and a trusted loopback-only server. Keep inference offline. Disable request capture and debug audio logging on that server. Review local journal access and retention. Protect the checkout, virtual environment, configuration and state from other users. The service executes local code and the configuration can enable radio output. Never source untrusted environment files.
+Use an unprivileged dedicated account, trusted device access and a trusted server on loopback or an operator-controlled private LAN. Keep inference offline. Disable request capture and debug audio logging on that server. Review local journal access and retention. Protect the checkout, virtual environment, configuration and state from other users. The service executes local code and the configuration can enable radio output. Never source untrusted environment files.
+
+For [LAN inference](docs/installation.md#private-lan-inference), treat each WAV as sensitive even on an isolated network. Approve capture and processing on both hosts. Use a dedicated CA, verify the server certificate against the configured IP address and protect the CA file against replacement. Never distribute the CA signing key. Server TLS does not authenticate clients. Restrict inbound traffic to the capture host and block public forwarding and cloud egress. Disable proxy body logging, caching, request spooling and model telemetry. Verify retention on both hosts.
+
+The [Meshtastic TCP interface](https://python.meshtastic.org/tcp_interface.html) uses a separate plaintext control connection. A private channel key does not protect that link. Restrict TCP 4403 to the capture host on an isolated trusted network, with no public or guest access. Use direct USB where isolation is unavailable. Private IPv4 addressing alone establishes no trust. Administer hosts with SSH using verified host keys.
 
 Treat sound and model responses as untrusted. Classifications are advisory and require human verification. Never connect alerts to automated responses. Confirm the intended peer or channel, local rules, and authorization before enabling transmissions. Test with dry-run defaults and generated inputs.
 

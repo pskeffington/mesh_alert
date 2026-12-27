@@ -68,3 +68,7 @@ On a GitHub-hosted Ubuntu runner the Python 3.14 job verifies the unit and start
 ## Meshtastic message encoding
 
 With the pinned radio profile installed, `python -m unittest tests.test_radio -v` exercises the official client's text, data and packet encoding methods. A memory-only transport captures the serialized ToRadio envelope. The test decodes it and checks the configured channel, destination, application port, acknowledgement flag, exact advisory bytes and suppression across restart. No serial client is constructed. Private channel selection, USB recovery and actual delivery still require [authorized paired testing](hardware.md).
+
+## Private LAN checks
+
+Run `python -m unittest tests.test_network tests.test_lan -v`. The TLS fixture redirects the test socket to its own loopback listener and generates an ephemeral certificate. It checks that the client sends no audio with an incorrect IP identity and that a matching identity permits one synthetic request. A mocked TCP gateway verifies that connection checks never start capture or invoke sendText. Check the real gateway separately with `python monitor.py --tcp <RADIO_IPV4> --check-radio` before any live use. No hardware receipt is established by these tests.

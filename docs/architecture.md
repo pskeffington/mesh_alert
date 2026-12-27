@@ -6,6 +6,18 @@ compatibility server choose `CAPTURE_BACKEND=pulse` and set `MIC` to a
 source name from `pactl list short sources`. Verify the input is the
 authorized microphone. Avoid monitor sources that capture system playback.
 
+The capture host owns FFmpeg, the monitor user service, the advisory gate,
+local state and the radio client. It initiates all inference and radio
+connections. The monitor exposes no listening socket. Use SSH for administration.
+
+* The default audio request goes to loopback over HTTP. For [LAN inference](installation.md#private-lan-inference)
+  the capture host posts an inline WAV over verified HTTPS to a private
+  IPv4 endpoint. The inference host terminates TLS and runs the model locally.
+  A failed request never falls back to another host.
+* An optional Meshtastic station accepts fixed advisories over USB or TCP
+  4403. Keep the plaintext TCP path isolated. Only the capture host needs
+  access to the station. Neither audio nor generated prose goes to it.
+
 Each complete three-second window is 96,000 bytes. One pending window can
 wait behind the in-flight request. Newer clips replace older pending ones,
 and a sequence gap breaks confirmation. A failed inference is retried using

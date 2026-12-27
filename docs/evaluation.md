@@ -23,7 +23,7 @@ Prepare mono 16 kHz PCM16 WAVs up to 128 MiB each, with no partial clips. Use dr
 
 ## Run
 
-From the repository root, validate with Python 3.11 or later. Without classifier flags the command only checks the manifest and audio and reports coverage and a digest. Validation reads all files locally. Inference uses only the selected split. Use trusted loopback audio servers with recording disabled.
+From the repository root, validate with Python 3.11 or later. Without classifier flags the command only checks the manifest and audio and reports coverage and a digest. Validation reads all files locally. Inference uses only the selected split. Use a trusted loopback audio server or append `--ai-host <AI_IPV4> --ai-ca /etc/mesh-alert/ca.pem --port 8000` for [private LAN inference](installation.md#private-lan-inference). Obtain authorization for processing on both hosts and disable request recording.
 
 ```sh
 python evaluation.py /private/manifest.json

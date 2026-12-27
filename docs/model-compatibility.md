@@ -8,7 +8,7 @@ Use a dedicated trusted offline server with pre-staged weights, no request loggi
 HF_HUB_OFFLINE=1 vllm serve /private/weights --served-model-name Qwen/Qwen2-Audio-7B-Instruct --host 127.0.0.1 --port 8000
 ```
 
-The monitor posts only to 127.0.0.1 at /v1/chat/completions. The default input_audio provider sends base64 WAV. The audio_url variant sends an inline WAV data URI. Both require a single completed stop choice with an allowed label. HTTP errors, refusal, malformed output and stale clips cannot confirm events. A syntactically valid answer can still be wrong. The explicit fft CPU option requires NumPy, permits dry-run only and maps harmonic votes to drone or ambient. It is a heuristic, with no AI fallback on failure.
+The monitor posts to `/v1/chat/completions` over HTTP on 127.0.0.1 by default. For a separate GPU host, configure [verified LAN HTTPS](installation.md#private-lan-inference). The default input_audio provider sends base64 WAV. The audio_url variant sends an inline WAV data URI. Both require a single completed stop choice with an allowed label. HTTP errors, refusal, malformed output and stale clips cannot confirm events. A syntactically valid answer can still be wrong. The explicit fft CPU option requires NumPy, permits dry-run only and maps harmonic votes to drone or ambient. It is a heuristic, with no AI fallback on failure.
 
 ## Qualify a runtime
 
@@ -17,6 +17,8 @@ Record server package versions, weight commit and hashes, license, quantization,
 ```bash
 python -m benchmarks.run /private/control.wav --provider input_audio --revision "$WEIGHT_SHA" --runtime "$SERVER_BUILD" --count 30
 ```
+
+For LAN measurements append `--ai-host <AI_IPV4> --ai-ca /etc/mesh-alert/ca.pem` to the benchmark, probe or evaluation command, replacing the placeholder first. Use `--port` for the inference port on those tools and `--ai-port` on the monitor. Test from the capture host to include TLS and LAN overhead. Device counters sampled on the capture host cannot measure a remote GPU. Collect synchronized server-side evidence on the inference host separately.
 
 Repeat per provider and recording. The first request is included. Percentiles use nearest rank. Throughput includes post-request sampling. RSS covers the client only. AMD sysfs samples are device-wide after each request, can miss short bursts and cannot prove GPU execution. Use --gpu to select the DRM device directory. Compare against idle and correlate the server PID's DRM fdinfo engine counter deltas and memory with backend logs. Check CPU offload and monitor server RSS separately. Require p95 below 3000 ms plus an hour of live dry-run capture with zero drops. Keep failed attempts and unavailable counts alongside timings.
 

@@ -4,7 +4,7 @@ Automated mesh-drone alert system for Linux. An audio-capable local Qwen model l
 
 ## Start locally
 
-Use [installation and removal](docs/installation.md) and [qualify a local runtime](docs/model-compatibility.md) before service use. A compatible server must already be listening on loopback. No model is bundled.
+Use [installation and removal](docs/installation.md) and [qualify a local runtime](docs/model-compatibility.md) before service use. The default uses an audio server on loopback. A separate inference host can serve the same API over verified HTTPS on a private LAN. No model is bundled.
 
 ```bash
 cd ~/mesh_alert
@@ -14,6 +14,16 @@ MIC=default bash watch.sh --station A01
 ```
 
 See [configuration](docs/configuration.md), [hardware](docs/hardware.md), [architecture](docs/architecture.md), [testing](docs/testing.md), [evaluation](docs/evaluation.md) and [troubleshooting](docs/troubleshooting.md).
+
+## Private LAN deployment
+
+Run the monitor and microphone on the capture host. Keep the model on the GPU host and reach the Meshtastic station over an isolated LAN. No cloud endpoint or GUI is required. Administer the hosts over SSH. Follow the [TLS setup](docs/installation.md#private-lan-inference) and [radio checks](docs/configuration.md#meshtastic) before enabling notifications. Start with a foreground dry run after replacing the placeholders.
+
+```bash
+MIC=default bash watch.sh --station A01 --ai-host '<AI_IPV4>' --ai-ca /etc/mesh-alert/ca.pem --ai-port 8000
+```
+
+For persistent use put the same arguments in `OPTIONS` in `~/.config/mesh-alert.env`. The service does not inherit the foreground command.
 
 ## Persistent monitoring
 
@@ -30,13 +40,8 @@ Each JSON line includes clip number, skipped count, classification, UTC and age 
 
 ## Optional Meshtastic broadcast
 
-Dry run is the default. Configure a shared private channel and region on both radios first. Install `python -m pip install -r requirements-radio.txt` inside .venv. After confirming the actual channel and serial device, set ~/.config/mesh-alert.env using these example values
+Dry run is the default. Install the [radio dependencies](docs/installation.md#optional-environments) and verify the private channel, region and receiver. Use [the connection check](docs/configuration.md#meshtastic) first. For authorized live operation append either `--tcp <RADIO_IPV4>` or `--port /dev/ttyACM0` plus `--channel <PRIVATE_INDEX>` to the existing `OPTIONS` and restart with `systemctl --user restart mesh-alert.service`.
 
-```ini
-MIC=default
-OPTIONS=--station A01 --port /dev/ttyACM0 --channel 1
-```
-
-Restart with `systemctl --user restart mesh-alert.service`. Only fixed advisory text, station and UTC go to the radio. Submitted means the API accepted the call. Confirm receipt on a second node. Serial errors cause a service restart. No message replay.
+Only fixed advisory text, station and UTC go to the radio. Submitted means the API accepted the call. Confirm receipt on a second node. Connection failures can restart the service. No message replay.
 
 Prototype only. No field accuracy or range established. See [roadmap](ROADMAP.md) for acceptance tests.
