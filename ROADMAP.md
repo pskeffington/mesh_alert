@@ -8,17 +8,30 @@ Mesh Alert is a prototype for passive, local environmental sound awareness and u
 
 ### Scope and interface boundaries
 
-- Source adapters: retain the working local-microphone interface. UniFi Protect and comparable authorized camera/audio streams are a separate candidate input path; do not assume a camera model exposes audio. Keep vendor-specific authentication outside the shared audio interface.
+- **Primary build feature: operator-supplied authorized network audio URLs.** UniFi Protect and equivalent camera/audio feeds are first-class inputs, alongside the existing local microphone. Network input is a release requirement, not an optional future extension. Do not assume every camera exposes audio; keep vendor-specific authentication outside the shared audio interface.
 - Privacy: process only operator-authorized environmental audio; do not retain, transmit or publish raw audio, speech, camera URLs, credentials, private addresses or identifiable information. A feed with missing audio is unavailable rather than evidence that the environment is quiet.
 - Notification: preserve dry-run default and fixed, non-actionable unconfirmed advisory messages. A station alias identifies the reporting sensor, not the location or direction of a sound source. Do not turn a detection label into identity, threat, track or targeting information. No automated response or physical intervention.
 - Directional reporting is **not implemented**. A single monaural stream cannot establish bearing. Do not present a model classification, confidence, sensor name or timestamp as directional evidence. Keep bearing/location and tracking outside initial passive notification release; no live positional reporting is authorized by this roadmap.
+
+## Primary build requirement — authorized audio URL input
+
+The operator must be able to add, enable, disable and replace an explicitly authorized streaming audio URL without editing the classifier. Accept a configured UniFi Protect audio-capable stream or an equivalent supported feed, with a non-sensitive source alias. Preserve local microphone input through the same logical source interface. Actual supported URL protocols must be documented after compatibility testing; no arbitrary public URL discovery.
+
+Acceptance for the initial feed interface:
+- An operator supplies an approved URL through local protected configuration; the address and authentication details remain out of Git, logs and radio messages.
+- A benign authorized test stream delivers decodable audio, and a feed without audio is reported as unavailable.
+- Authentication failure, disconnection and malformed input produce clear unavailable states without exposing secrets or silently switching sources.
+- Local microphone input continues to work; no notification is sent merely because a source is connected or disconnected.
+- Run the integration demonstration in dry-run mode and record the exact revision, source type, and observed result. Do not use real private recording contents in repository fixtures.
+
+This is a required implementation pass; no URL input implementation or live validation is claimed by this documentation.
 
 ## Integration and acceptance sequence
 
 | Pass | State | Exit gate |
 |---|---|---|
 | A0 — Source baseline | REVIEW | Record exact revision, independent offline tests, and a reproducible dependency manifest; distinguish mocks from device acceptance. |
-| A1 — Authorized feed compatibility | READY | Document supported microphone and approved vendor-neutral audio inputs, and verify that a benign test feed supplies decodable audio. No credential exposure or access to unapproved cameras. |
+| A1 — Authorized URL audio input (primary feature) | READY | Implement operator-configured authorized network audio source selection; verify a benign approved test feed supplies decodable audio, preserve microphone input, and verify missing audio/authentication failures are explicit. No credential exposure or access to unapproved cameras. |
 | A2 — Stream lifecycle | NOT STARTED | With synthetic audio, demonstrate clear states for healthy, unavailable, silent, interrupted and recovered sources; clean shutdown and no stale replay. Record behavior without raw recordings. |
 | A3 — Local model interface | PENDING | Verify the selected server actually accepts audio (a text-only endpoint is not acceptance); reject malformed or absent responses, and retain an honest unavailable state. |
 | A4 — Advisory transport | PENDING | Use synthetic, non-sensitive advisory events to verify dry-run behavior, correct operator-approved channel, delivery observation on a second device and clean failure. An SDK submission is not confirmed receipt. |
