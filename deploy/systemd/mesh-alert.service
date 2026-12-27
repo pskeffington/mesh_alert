@@ -1,0 +1,30 @@
+[Unit]
+Description=Mesh Alert local audio classifier
+StartLimitIntervalSec=0
+
+[Service]
+WorkingDirectory=%h/mesh_alert
+Environment=PATH=%h/mesh_alert/.venv/bin:/usr/local/bin:/usr/bin:/bin OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+EnvironmentFile=-%h/.config/mesh-alert.env
+ExecStart=/bin/bash %h/mesh_alert/watch.sh $OPTIONS
+Restart=always
+RestartSec=5
+NotifyAccess=all
+WatchdogSec=30
+WatchdogSignal=SIGKILL
+TimeoutStopSec=10
+KillMode=control-group
+StateDirectory=mesh-alert
+StateDirectoryMode=0700
+RuntimeDirectory=mesh-alert
+RuntimeDirectoryMode=0700
+MemoryMax=512M
+TasksMax=64
+LimitCORE=0
+LogRateLimitIntervalSec=60
+LogRateLimitBurst=120
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=default.target

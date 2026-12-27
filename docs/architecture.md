@@ -1,0 +1,50 @@
+# Runtime and recovery
+
+`watch.sh` feeds mono, signed 16-bit little-endian PCM at 16 kHz from
+FFmpeg to the Python monitor. The default is ALSA. For PipeWire's PulseAudio
+compatibility server choose `CAPTURE_BACKEND=pulse` and set `MIC` to a
+source name from `pactl list short sources`. Verify the input is the
+authorized microphone. Avoid monitor sources that capture system playback.
+
+Each complete three-second window is 96,000 bytes. One pending window can
+wait behind the in-flight request. Newer clips replace older pending ones,
+and a sequence gap breaks confirmation. A failed inference is retried using
+fresh input on the next iteration. Both invalid and stale decisions suppress
+advisories. The local inference server runs separately, with separate memory,
+logging and network controls.
+
+The user unit restarts the entire pipeline five seconds after exit, including
+capture EOF or device-open failure. The Python child sends systemd a watchdog
+datagram only after processing a window. A 30-second startup or processing
+stall kills the group and triggers restart. A responsive error path continues
+to signal progress with degraded status. Drivers that emit silence after
+disconnect may require independent device checks. Manual shell runs have
+no systemd supervision by default.
+
+The service limits its cgroup to 512 MiB and 64 tasks where delegated by
+the host. FFmpeg uses one filter thread and BLAS defaults to one worker.
+Check effective limits on the target. No raw audio is written by the monitor.
+Only the last health summary lives in `$XDG_RUNTIME_DIR/mesh-alert`. Run
+`python3 reliability.py` as the service user. Exit zero indicates a recent
+healthy clip. Degraded means dropped input, stale or failed inference, or
+a radio problem. Stalled means the summary is at least 30 seconds old.
+Unavailable includes startup and stopped services. Unknown labels alone
+are valid decisions. Health does not establish accuracy or radio receipt.
+
+The active latch and cooldown deadline persist per station and mode in
+`${XDG_STATE_HOME:-$HOME/.local/state}/mesh-alert/<station>.<dry|live>.json`.
+Systemd supplies the private state directory. Run only one instance for
+each state file. State is atomically replaced and synced before submission.
+A crash or failed submission can lose an alert. No advisory is replayed.
+Partial evidence never survives restart. A synchronized wall clock is
+needed across restarts to recover the remaining monotonic cooldown.
+Malformed state prevents startup. Stop the unit and restore a known good
+copy before restarting. Replacing or losing state can permit duplicates.
+
+The journal receives one JSON summary per completed window plus diagnostics.
+The unit requests a 120-message burst per minute. Journal size and age
+retention follow host policy. Review `journalctl --disk-usage` and effective
+journald settings before unattended operation. Set an approved retention
+window and size cap with the host administrator. Avoid retaining inference
+request bodies, FFmpeg traces, core dumps or speech. Check the host's core
+collector independently, as piped collectors can bypass resource limits.
