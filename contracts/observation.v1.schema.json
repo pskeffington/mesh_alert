@@ -1,0 +1,278 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mesh Alert local observation (proposal v1)",
+  "description": "Local environmental sound observation. Not an operational radio payload, location estimate, or release claim.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "station",
+    "clip",
+    "skipped",
+    "processed_at",
+    "age_ms",
+    "classification",
+    "direction_observation",
+    "advisory"
+  ],
+  "properties": {
+    "version": {
+      "const": "mesh-alert.observation/1"
+    },
+    "station": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,16}$"
+    },
+    "clip": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "skipped": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "processed_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "age_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "classification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "label",
+        "provider"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "classified",
+            "unavailable",
+            "stale"
+          ]
+        },
+        "label": {
+          "enum": [
+            "drone",
+            "aircraft",
+            "vehicle",
+            "machinery",
+            "ambient",
+            "unknown",
+            null
+          ]
+        },
+        "provider": {
+          "enum": [
+            "input_audio",
+            "audio_url",
+            "fft"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "classified"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "label": {
+                "type": "string"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "label": {
+                "const": null
+              }
+            }
+          }
+        }
+      ]
+    },
+    "direction_observation": {
+      "description": "Station-relative qualitative human observation of ambient sound, local review only; never a model-estimated bearing.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "reason"
+          ],
+          "properties": {
+            "status": {
+              "const": "unknown"
+            },
+            "reason": {
+              "enum": [
+                "mono_capture",
+                "no_observation",
+                "ambiguous",
+                "stale",
+                "unavailable"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "source",
+            "frame",
+            "sector",
+            "observed_at"
+          ],
+          "properties": {
+            "status": {
+              "const": "operator_reported"
+            },
+            "source": {
+              "const": "human"
+            },
+            "frame": {
+              "const": "station_relative"
+            },
+            "sector": {
+              "enum": [
+                "front",
+                "right",
+                "rear",
+                "left"
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        }
+      ]
+    },
+    "advisory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "none",
+            "dry-run",
+            "submitted",
+            "failed"
+          ]
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "classification": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "unavailable",
+                  "stale"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "advisory": {
+            "properties": {
+              "status": {
+                "const": "none"
+              }
+            }
+          },
+          "direction_observation": {
+            "properties": {
+              "status": {
+                "const": "unknown"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "classification": {
+            "properties": {
+              "provider": {
+                "const": "fft"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "advisory": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "none",
+                  "dry-run"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "advisory": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "dry-run",
+                  "submitted",
+                  "failed"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "classification": {
+            "properties": {
+              "status": {
+                "const": "classified"
+              },
+              "label": {
+                "const": "drone"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
