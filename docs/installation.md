@@ -28,7 +28,7 @@ The user manager normally runs at login. For unattended boot, arrange lingering 
 
 For the legacy baseline and full test suite, run `.venv/bin/python -m pip install -r requirements-baseline.txt`. For authorized serial installations only, run `.venv/bin/python -m pip install -r requirements-radio.txt`. These commands access the configured package index. Alternatively add `--no-index --find-links /path/to/reviewed-wheels`. Run `.venv/bin/python scripts/audit.py --baseline --radio` with flags for installed profiles. Review all licenses, including bundled native libraries. The [official radio package](https://pypi.org/project/meshtastic/2.7.11/) is GPL-3.0-only.
 
-Direct pins do not lock radio transitive versions, the server, OS or drivers. To reproduce an accepted optional environment on the same ABI, keep a private wheelhouse outside Git. Use a fresh directory and a vetted installation, substitute the correct profile flags, and save the source SHA and Python version alongside the artifacts.
+The radio profile pins Linux dependencies observed in CI. Server, OS, drivers and wheel hashes remain separate. To reproduce an accepted optional environment on the same ABI, keep a private wheelhouse outside Git. Use a fresh directory and a vetted installation, substitute the correct profile flags, and save the source SHA and Python version alongside the artifacts.
 
 ```bash
 dest=$(mktemp -d)

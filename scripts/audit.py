@@ -41,6 +41,12 @@ def main():
                 errors.append(f'expected {pin}, found {actual}')
     for package in sorted(metadata.distributions(), key=lambda p: p.name.lower()):
         license_id = license_name(package.metadata)
+        if not license_id:
+            # Older bundled setuptools can ship only a dist-info LICENSE.
+            license_text = package.read_text('LICENSE') or ''
+            if ('Permission is hereby granted, free of charge' in license_text
+                    and 'THE SOFTWARE IS PROVIDED "AS IS"' in license_text):
+                license_id = 'MIT-like (review bundled LICENSE)'
         print(json.dumps(dict(name=package.name, version=package.version, license=license_id)))
         if not license_id:
             errors.append(f'missing license for {package.name}')

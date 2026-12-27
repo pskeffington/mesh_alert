@@ -65,3 +65,15 @@ class RadioTests(unittest.TestCase):
                       ['--port', 'auto', '--channel', '0'], ['--ai-port', '0']):
             with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
                 monitor.configuration(flags)
+
+
+class OfficialClient(unittest.TestCase):
+    def test_api_without_connecting(self):
+        import inspect
+        import importlib.util
+        if importlib.util.find_spec('meshtastic') is None:
+            self.skipTest('optional client absent')
+        from meshtastic.serial_interface import SerialInterface
+        inspect.signature(SerialInterface).bind(devPath='/dev/ttyACM0')
+        inspect.signature(SerialInterface.sendText).bind(
+            None, 'test', channelIndex=1, wantAck=False)

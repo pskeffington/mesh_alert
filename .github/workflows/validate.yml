@@ -19,6 +19,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: |
           python -m venv .venv
+          .venv/bin/python -m pip install pip==26.2.2
           .venv/bin/python -m pip install -r requirements-baseline.txt -r requirements-radio.txt
           .venv/bin/python scripts/audit.py --baseline --radio
           .venv/bin/python -c 'from meshtastic.serial_interface import SerialInterface'
