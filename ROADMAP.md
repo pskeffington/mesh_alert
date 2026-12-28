@@ -92,6 +92,10 @@ M13 can proceed alongside capacity testing. M14 brings the two tracks together.
 
 M3 remains required for radio-enabled releases. No simulation authorizes deployment. Evaluate actual geographic coverage separately by participating region, eligible source-hours and outages. Mark unobserved areas unknown.
 
+## Privacy-first production gates
+
+The [Privacy-first production engineering decision](docs/privacy-first.md) defines PRV-01 through PRV-05 as mandatory, separately reviewed consent, data lifecycle, security and jurisdiction gates. Freeze the consent/data contract before implementation. M13 and M14 cannot close without applicable privacy gates and independent evidence. No unapproved geographic expansion or deployment.
+
 ## Evidence and decisions
 
 Follow the [Codex implementation gates](docs/codex-m6-m6a.md) for the M6 event schema and M6a fixture suite. Review the same gap, restart and clock-step vectors against both interfaces before connecting a collector.

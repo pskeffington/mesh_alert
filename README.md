@@ -10,6 +10,14 @@ Home security is a primary use case for Mesh-Alert. The [planned multi-detector 
 
 See the [roadmap](ROADMAP.md), [security guidance](SECURITY.md) and [MIT license](LICENSE).
 
+## Privacy-first by design
+
+Mesh-Alert is designed for voluntary civilian safety. **Your device. Your choice.** Standalone local functionality must remain available without fleet enrollment. New detectors and external sharing are disabled by default in the proposed production design. Opt-in to receive community notices, contribute eligible metadata or support research must be separate and revocable.
+
+Raw household audio stays local by default; no speech transcription, voice identification, person tracking or sale of personal recordings. A device owner's consent does not substitute for bystander rights. Shared civilian metadata must be minimized and purpose-bound, and human users retain the decision whether to seek assistance. No automated dispatch.
+
+Read the [Privacy-first production engineering decision](docs/privacy-first.md) for consent requirements, retention/deletion, country-specific legal approval and mandatory release gates. These are development and qualification requirements, not a claim of implemented compliance.
+
 ## Start locally
 
 Use [installation and removal](docs/installation.md) and [qualify a local runtime](docs/model-compatibility.md) before service use. The default uses an audio server on loopback. A separate inference host can serve the same API over verified HTTPS on a private LAN. No model is bundled.

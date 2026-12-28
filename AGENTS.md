@@ -7,3 +7,7 @@ Default inference to loopback. Allow remote inference only on the operator LAN w
 ## M6 and M6a
 
 For either milestone follow the [parallel implementation assignment](docs/codex-m6-m6a.md). Freeze the shared contract first. Keep proprietary SDK and backend implementation outside this MIT repository.
+
+## Privacy-first production engineering
+
+Read [ADR-P01](docs/privacy-first.md) before changes affecting data, consent, notices, enrollment or research. Keep local use independent, separate opt-ins and recheck authorization for retries and withdrawal. Use generated fixtures; do not store or disclose personal audio, precise locations or identifying metadata. Record applicable PRV gate status and independent evidence alongside milestone results. No country rollout or production release without approved jurisdiction review and human authorization.

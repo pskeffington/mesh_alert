@@ -1,5 +1,7 @@
 # Security and privacy
 
+The [Privacy-first production engineering decision](docs/privacy-first.md) governs consent, data minimization, withdrawal, retention, jurisdiction qualification and release. Device authorization alone does not cover visitors or bystanders. Keep identifiable audio and personal assessments out of shared data and prohibit unapproved secondary use. Privacy gates are requirements pending qualification.
+
 Report suspected vulnerabilities privately to the repository owner via GitHub private vulnerability reporting if enabled. Otherwise request a private contact without disclosing exploit details. Include the tested SHA and a synthetic reproduction. Omit recordings, identifiers, radio keys, credentials and private configuration.
 
 Use an unprivileged dedicated account, trusted device access and a trusted server on loopback or an operator-controlled private LAN. Keep inference offline. Disable request capture and debug audio logging on that server. Review local journal access and retention. Protect the checkout, virtual environment, configuration and state from other users. The service executes local code and the configuration can enable radio output. Never source untrusted environment files.
