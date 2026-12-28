@@ -6,6 +6,7 @@ import http.client
 import json
 import queue
 import re
+import struct
 import sys
 import threading
 import time
@@ -20,7 +21,12 @@ LABELS = ('drone', 'aircraft', 'vehicle', 'machinery', 'ambient', 'unknown')
 SIZE = 3 * 16000 * 2
 
 
-PROVIDERS = ('input_audio', 'audio_url', 'fft')
+AUDIO_PROVIDERS = ('input_audio', 'audio_url')
+PROVIDERS = (*AUDIO_PROVIDERS, 'fft')
+
+# Only the exact PCM envelope emitted by classify is part of the transport contract.
+WAV_HEADER = struct.pack('<4sI4s4sIHHIIHH4sI', b'RIFF', SIZE + 36, b'WAVE', b'fmt ',
+                         16, 1, 1, 16000, 32000, 2, 16, b'data', SIZE)
 
 
 def reject_constant(_):
@@ -56,6 +62,14 @@ class ServerRejected(ValueError):
 
 
 def request_label(wav_bytes, model, port, provider, endpoint=None):
+    if (provider not in AUDIO_PROVIDERS or type(wav_bytes) is not bytes
+            or len(wav_bytes) != len(WAV_HEADER) + SIZE or not wav_bytes.startswith(WAV_HEADER)):
+        raise ValueError('invalid WAV or audio provider')
+    return _send_audio_request(wav_bytes, model, port, provider, endpoint)
+
+
+def _send_audio_request(wav_bytes, model, port, provider, endpoint=None):
+    """Wire transport shared with the isolated malformed-input probe."""
     audio = base64.b64encode(wav_bytes).decode()
     content = [
         {'type': 'input_audio', 'input_audio': {'data': audio, 'format': 'wav'}},

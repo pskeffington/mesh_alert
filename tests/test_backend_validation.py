@@ -44,6 +44,28 @@ class BackendValidation(unittest.TestCase):
         with self.assertRaises(wave.Error):
             wave.open(io.BytesIO(self.samples['invalid']))
 
+    def test_invalid_container_never_reaches_provider(self):
+        valid = self.samples['fan']
+        cases = [self.samples['invalid'], self.samples['bad-wav'], valid[:-1],
+                 valid + b'x', bytearray(valid), None]
+        # Corrupt each canonical header field while preserving the payload.
+        for offset in (0, 4, 8, 12, 16, 20, 22, 24, 28, 32, 34, 36, 40):
+            cases.append(valid[:offset] + bytes([valid[offset] ^ 1]) + valid[offset+1:])
+        for provider in ('input_audio', 'audio_url'):
+            endpoint = Mock()
+            endpoint.return_value.getresponse.return_value = response(completion())
+            for i, data in enumerate(cases):
+                with self.subTest(provider=provider, case=i), self.assertRaises(ValueError):
+                    monitor.request_label(data, 'fixture', 8000, provider, endpoint)
+            endpoint.assert_not_called()
+
+    def test_invalid_transport_never_reaches_provider(self):
+        endpoint = Mock()
+        for provider in ('fft', 'unexpected', None):
+            with self.subTest(provider=provider), self.assertRaises(ValueError):
+                monitor.request_label(self.samples['rain'], 'fixture', 8000, provider, endpoint)
+        endpoint.assert_not_called()
+
     def test_single_label_and_unknown(self):
         self.assertEqual(monitor.LABELS, ('drone', 'aircraft', 'vehicle', 'machinery',
                                           'ambient', 'unknown'))

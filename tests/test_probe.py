@@ -18,6 +18,12 @@ class ProbeTests(unittest.TestCase):
     clips = [bytes(SIZE), bytes([1]) * SIZE]
 
     @patch('monitor.HTTPConnection')
+    def test_local_provider_cannot_qualify_server(self, connect):
+        with self.assertRaises(ValueError):
+            probe(self.clips, 'local', 8000, 'fft')
+        connect.assert_not_called()
+
+    @patch('monitor.HTTPConnection')
     def test_controls(self, connect):
         conn = connect.return_value
         conn.getresponse.side_effect = [response(), response(422), response(label='vehicle')]

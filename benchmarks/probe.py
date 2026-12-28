@@ -6,16 +6,19 @@ import subprocess
 import wave
 
 import lan
-from monitor import SIZE, ServerRejected, classify, request_label
+from monitor import AUDIO_PROVIDERS, SIZE, ServerRejected, _send_audio_request, classify
 
 
 def probe(clips, model, port, provider, endpoint=None):
     """Bracket a broken WAV container with two distinct valid requests."""
+    if provider not in AUDIO_PROVIDERS:
+        raise ValueError('expected an audio endpoint provider')
     if len(clips) != 2 or clips[0] == clips[1]:
         raise ValueError('supply two distinct controls')
     first = classify(clips[0], model, port, provider, endpoint)
     try:
-        request_label(b'INVALID!' + bytes(SIZE + 36), model, port, provider, endpoint)
+        # Exercise server-side rejection independently of local validation.
+        _send_audio_request(b'INVALID!' + bytes(SIZE + 36), model, port, provider, endpoint)
     except ServerRejected as exc:
         if exc.status not in (400, 415, 422):
             raise
@@ -32,7 +35,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('wav', nargs=2)
     parser.add_argument('--model', default='Qwen/Qwen2-Audio-7B-Instruct')
-    parser.add_argument('--provider', choices=('input_audio', 'audio_url'), default='input_audio')
+    parser.add_argument('--provider', choices=AUDIO_PROVIDERS, default='input_audio')
     parser.add_argument('--port', type=int, default=8000)
     parser.add_argument('--revision', required=True)
     parser.add_argument('--runtime', required=True)
