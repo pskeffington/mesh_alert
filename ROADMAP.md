@@ -75,6 +75,6 @@ M3 remains required for radio-enabled releases. No simulation authorizes deploym
 
 ## Evidence and decisions
 
-Start with the M6 event schema and M6a fixture suite. Review the same gap, restart and clock-step vectors against both interfaces before connecting a collector.
+Follow the [Codex implementation gates](docs/codex-m6-m6a.md) for the M6 event schema and M6a fixture suite. Review the same gap, restart and clock-step vectors against both interfaces before connecting a collector.
 
 For each gate, record the source SHA, responsible engineer, independent reviewer, environment, commands, fixture versions, thresholds, observed results, skipped checks and pass, fail or blocked decision in a sanitized summary under `docs/evidence/`. Separate simulations, hardware and field results. Missing required evidence blocks closure. Keep private identifiers and recordings outside Git. Human approval is required for deployment and release.
