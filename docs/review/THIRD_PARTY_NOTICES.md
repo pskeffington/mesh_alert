@@ -54,3 +54,5 @@ The [conversion card](https://huggingface.co/ggml-org/Qwen2.5-Omni-3B-GGUF/blob/
 **Release hold.** Sections 1(i) and 2 limit the grant to noncommercial research or evaluation and direct commercial users to request a license. No separate commercial authorization was evidenced. Keep the pair out of operational and commercial builds pending written clearance and qualified review. Do not apply the 7B license or the station MIT declaration to this 3B conversion. Technical qualification also failed independently of licensing.
 
 To reproduce the identity check, run `sha256sum` on each local file. Compare to each matching sibling's LFS SHA-256 in the [revision metadata](https://huggingface.co/api/models/ggml-org/Qwen2.5-Omni-3B-GGUF/revision/75f1b73b657a50f5092502799457ccb4a4a1f9df?blobs=true). Hash the upstream raw LICENSE bytes without line-ending conversion. This review used public metadata and license text only. No model or operator inputs were uploaded.
+
+See the [wheel audit](wheel-audit.md) for the two NumPy builds, pyserial license gap and local offline test receipts.
