@@ -74,7 +74,7 @@ def run(args, data):
             out.write(data)
         os.lseek(fd, 0, 0)
         return subprocess.run([
-            str(args.cli.resolve()), '--offline', '-m', str(args.weights.resolve()),
+            str(args.cli.resolve()), '--verbose', '--offline', '-m', str(args.weights.resolve()),
             '--mmproj', str(args.projector.resolve()), '--no-mmproj-offload',
             '--no-warmup', '-ngl', '0', '-c', '2048', '-t', '4', '-n', '12',
             '--seed', '237', '--audio', f'/proc/self/fd/{fd}', '-p', PROMPT
