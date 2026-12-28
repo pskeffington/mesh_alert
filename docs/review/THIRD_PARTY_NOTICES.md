@@ -1,0 +1,41 @@
+# Third-party notices for the M00 source review
+
+Scope is Git tree `b63c2b74adadd3ac6753eb61140e255e94e4c549`. This index identifies referenced software and materials. It does not supply the complete license texts, attribution files or corresponding source for a future bundle. See the [distribution review](licenses.md) before preparing one.
+
+## Optional Python profiles
+
+The repository contains requirements, imports and integration code. No third-party wheels are tracked. Each link identifies the reviewed PyPI release. License labels describe upstream declarations and require verification against the selected wheel, including embedded components. Preserve the original copyrights, licenses and applicable notices.
+
+| Package and version | License signal | Use |
+|---|---|---|
+| [NumPy 2.3.5](https://pypi.org/project/numpy/2.3.5/) | BSD-3-Clause core, additional bundled terms | FFT, evaluation and tests |
+| [Meshtastic 2.7.11](https://pypi.org/project/meshtastic/2.7.11/) | GPL-3.0-only | In-process serial and TCP radio client |
+| [bleak 3.1.0](https://pypi.org/project/bleak/3.1.0/) | MIT | Radio profile |
+| [certifi 2026.11.20](https://pypi.org/project/certifi/2026.11.20/) | MPL-2.0 | Radio profile |
+| [charset-normalizer 3.5.3](https://pypi.org/project/charset-normalizer/3.5.3/) | MIT | Radio profile |
+| [dbus-fast 5.2.0](https://pypi.org/project/dbus-fast/5.2.0/) | MIT | Radio profile |
+| [idna 3.22](https://pypi.org/project/idna/3.22/) | BSD-3-Clause | Radio profile |
+| [packaging 26.4](https://pypi.org/project/packaging/26.4/) | Apache-2.0 OR BSD-2-Clause | Radio profile |
+| [protobuf 7.37.1](https://pypi.org/project/protobuf/7.37.1/) | BSD-3-Clause | Radio profile |
+| [Pypubsub 4.0.7](https://pypi.org/project/Pypubsub/4.0.7/) | BSD-2-Clause | Radio profile |
+| [pyserial 3.5](https://pypi.org/project/pyserial/3.5/) | BSD in metadata, [three-clause text](https://github.com/pyserial/pyserial/blob/v3.5/LICENSE.txt) | Radio profile |
+| [PyYAML 6.0.5](https://pypi.org/project/PyYAML/6.0.5/) | MIT | Radio profile |
+| [requests 2.34.2](https://pypi.org/project/requests/2.34.2/) | Apache-2.0 | Radio profile |
+| [tabulate 0.9.0](https://pypi.org/project/tabulate/0.9.0/) | MIT | Radio profile |
+| [urllib3 2.8.1](https://pypi.org/project/urllib3/2.8.1/) | MIT | Radio profile |
+| [typing_extensions 4.16.0](https://pypi.org/project/typing-extensions/4.16.0/) | PSF-2.0 | Radio profile |
+
+Review the [NumPy bundled inventory](https://github.com/numpy/numpy/blob/v2.3.5/LICENSES_bundled.txt) and actual wheel runtime libraries separately. For certifi, retain Mozilla notices and check [MPL section 3](https://www.mozilla.org/en-US/MPL/2.0/) source availability for covered files. A requirements entry alone does not establish which libraries or certificate data ship.
+
+## Host, build and test tools
+
+- The host supplies [Python and its standard library](https://docs.python.org/3/license.html), Bash, Linux, systemd, ALSA and optional PulseAudio or PipeWire compatibility. The launch scripts invoke [FFmpeg](https://ffmpeg.org/legal.html). Its LGPL baseline can change with GPL options, and nonfree combinations can prohibit redistribution. Record the executable hash, build configuration and linked libraries before bundling.
+- The LAN example references NGINX and OpenSSL. GPU drivers, inference software, radio firmware and optional device utilities are operator supplied. Record exact upstream versions and licenses if included in any deliverable.
+- [CI](../../.github/workflows/validate.yml) uses Ubuntu 24.04, actions/checkout v4 and actions/setup-python v5 at pinned commits, Python 3.11 and 3.14, pip 26.2.2, setuptools 84.1.0 and pip-audit 2.9.0. Audit tooling resolves additional dependencies. Development tools and runner images are outside the reviewed source package. Inventory them if shipping a development image.
+
+## Models, recordings and other assets
+
+- The [Qwen2-Audio-7B-Instruct card](https://huggingface.co/Qwen/Qwen2-Audio-7B-Instruct) declares Apache-2.0. The [Qwen2.5-Omni-7B license](https://huggingface.co/Qwen/Qwen2.5-Omni-7B/blob/main/LICENSE) carries the Apache 2.0 text and Alibaba Cloud copyright. Neither candidate is pinned for distribution. Record weight, tokenizer, projector, processor and code revisions separately. Review any conversion or quantization terms, applicable NOTICE files and changes under [Apache section 4](https://www.apache.org/licenses/LICENSE-2.0). The Qwen3.5 GGUF mention provides no artifact provenance.
+- [vLLM](https://github.com/vllm-project/vllm) is an example server. [Legacy detector](../../BASELINE.md) instructions reference [yamnet-drone-detector](https://github.com/jwehlen-cell/yamnet-drone-detector), YAMNet and Keras assets. Permissions for the exact detector, model, training data and runtime stack remain unverified. Exclude them from packages pending review.
+- Karol J. Piczak's [ESC-50 license and individual credits](https://github.com/karolpiczak/ESC-50/blob/master/LICENSE) specify CC BY-NC 3.0 for the collection and CC BY 3.0 for the ESC-10 subset. The importer spans the larger set. Preserve clip credits, license links, source IDs and crop descriptions. Obtain separate permission for uses beyond those grants. Record authorization, privacy clearance and retention for independent field recordings separately.
+- No tracked audio, model weights, logos, icons, font files or standalone media were found in the baseline. Generated test inputs, Markdown examples and aggregate benchmark evidence do not grant rights to upstream data or brand marks. Obtain provenance and permissions for any future artwork.
