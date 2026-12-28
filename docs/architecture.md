@@ -67,3 +67,24 @@ The inference host classifies audio. The Meshtastic station relays text.
 Neither combines independent detections. The proposed [unified mesh backend](unified-mesh.md)
 would receive event metadata through a separate optional exporter. Local
 capture, decisions and radio operation must continue when it is unavailable.
+
+## OEM audio ingest SDK
+
+Proposed boundary for doorbell firmware, a camera application or an authorized local gateway. The manufacturer supplies decoded frames through its existing media API and owns capture permissions. A gateway serving many microphones must preserve each physical source separately. The SDK needs no device credentials or public audio endpoint.
+
+| Operation | Host input | SDK behavior |
+|---|---|---|
+| Open | API version, source handle, sample format, rate, channels, clock domain | Negotiate a supported profile or reject before capture. Allocate bounded per-source state. |
+| Push | Borrowed PCM, frame count, first sample index, capture clock reading and uncertainty | Consume or copy before return. Never block on inference or network I/O. Report accepted, invalid or dropped frames. |
+| Discontinuity | Gap, clock reset, format change or reconnect | Flush partial windows, reset confirmation, count losses and invalidate timing until requalified. Reopen on format change. |
+| Close | Source handle | Stop callbacks, discard partial audio and release buffers. Reopening starts a fresh session. |
+
+Normalize to mono signed 16-bit little-endian PCM at 16 kHz. Emit exactly 48,000 samples per three-second window. Preserve source sample indices and account for resampling delay. Keep the newest pending window per source. A dropped window breaks continuity. Feed the existing local classifier and advisory logic through an adapter. Only a separate opt-in exporter may forward eligible metadata.
+
+For M6a, replay generated silence, impulses and ramps at varying frame boundaries. Compare native windows byte-for-byte against the Linux input contract. Freeze reference downmix, resampling error and delay tolerances per additional profile before testing. Exercise invalid lengths, unsupported versions, interleaved sources, slow consumers and repeated open/close. Require no cross-source data, partial-window decisions or callbacks after close. Measure peak memory, CPU and callback p99 against declared host budgets.
+
+For M6b, measure capture offset against a shared reference under idle, load, reconnect and restart conditions. Report median, p95, maximum absolute error, drift, sample count and excluded fraction per profile. Freeze the error budget and calibration lifetime before independent replay. Any eligible observation outside its reported bound fails that profile. Arrival-only feeds remain local until qualified.
+
+## Proposed fleet boundaries
+
+OEM host → local SDK and classifier → optional metadata exporter → regional collector → national coverage summaries. The [network design](unified-mesh.md) defines the reverse policy path and failure behavior. Existing loopback and private-LAN inference restrictions remain in force. The SDK, exporter and fleet services are unimplemented.

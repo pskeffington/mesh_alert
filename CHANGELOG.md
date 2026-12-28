@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* Defined the planned OEM ingest contract, regional corroboration and nationwide synchronization gates. No runtime or licensing changes.
+
 * Defined the unified mesh roadmap, timing requirements and MIT scope for the base station software.
 * Added strict loopback provider validation, explicit FFT dry-run and clip benchmarking.
 * Added persistent suppression, watchdog recovery, service health, PipeWire support and serial connection checks.

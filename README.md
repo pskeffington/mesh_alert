@@ -1,10 +1,10 @@
 # Mesh-Alert
 
-Mesh-Alert turns an existing Linux audio input into a local listening station for possible drone activity. The goal is a [unified mesh network](docs/unified-mesh.md) where independent stations can corroborate observations while each site retains control of its audio.
+Mesh-Alert aims to connect participating doorbell and security camera fleets into a [nationwide acoustic synchronization network](docs/unified-mesh.md). The planned [OEM audio ingest SDK](docs/architecture.md#oem-audio-ingest-sdk) gives manufacturers a common interface for existing audio pipelines. The Linux station is the working reference implementation for local monitoring.
 
 **Available today** — A station sends three-second clips to an audio-capable Qwen runtime. Two consecutive drone labels trigger one unconfirmed advisory. Optional Meshtastic broadcast distributes that advisory.
 
-**Planned** — An opt-in backend will correlate timestamped observations from separate stations. The current monitor does not upload events, synchronize microphones or locate aircraft.
+**Planned** — Regional collectors would corroborate nearby observations. A national service would coordinate timing policy and summarize coverage across regions. The current monitor does not upload events, synchronize microphones or locate aircraft.
 
 See the [roadmap](ROADMAP.md), [security guidance](SECURITY.md) and [MIT license](LICENSE).
 
