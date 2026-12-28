@@ -19,7 +19,10 @@ Use one row per contiguous session. Each row in the JSON array has these fields.
 | sha256 | Lowercase digest of the complete WAV |
 | labels | Array of categories in capture order, one per three seconds |
 
-Prepare mono 16 kHz PCM16 WAVs up to 128 MiB each, with no partial clips. Use drone, aircraft, traffic, machinery, wind, animals, speech, background and ordinary. Traffic maps to vehicle. The last five map to ambient. Assign related sessions, sites, augmentations and overlapping recordings to the same source and split. The validator detects repeated sessions, duplicate whole-session PCM and shared source IDs across splits. Reviewers must check rights, partial overlaps, site independence and ground truth manually.
+Prepare mono 16 kHz PCM16 WAVs up to 128 MiB each, with no partial clips. Use drone, aircraft, traffic, machinery, wind, animals, speech, background and ordinary. Traffic maps to vehicle. The last five map to ambient. Assign related sessions, sites, augmentations and overlapping recordings to the same source and split.
+Use printable, case-sensitive NFC session and source IDs with no leading or trailing whitespace. Duplicate JSON keys, repeated session IDs and duplicate whole-session PCM are rejected. Source IDs and byte-identical aligned three-second PCM clips cannot cross splits. The validator holds a SHA-256 digest per distinct clip in memory during validation only.
+
+Quarantine matching clips for review. A common silent window can match even between independent recordings. Review rights and separate research permission, aliases, offset or edited overlaps, site independence and ground truth manually. Resolve exclusions before freezing a new manifest digest. See [ADR-P01](privacy-first.md).
 
 ## Run
 

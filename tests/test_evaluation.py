@@ -38,6 +38,43 @@ class Corpus(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ev.validate(self.root, [self.row, row])
 
+    def test_duplicate_manifest_keys_rejected_before_inference(self):
+        path = self.root / 'manifest.json'
+        for key in ('split', 'source', 'permission'):
+            path.write_text('[{"' + key + '":"test",' + json.dumps(self.row)[1:] + ']')
+            with self.subTest(key=key), patch('sys.argv', ['evaluation', str(path), '--fft']), \
+                    patch('evaluation.evaluate', return_value={'unavailable': 0}) as evaluate, \
+                    patch('builtins.print'):
+                with self.assertRaisesRegex(ValueError, 'duplicate field'):
+                    ev.main()
+                evaluate.assert_not_called()
+
+    def test_unambiguous_ids(self):
+        for field in ('session', 'source'):
+            for value in (' a', 'a ', 'a\u00a0', 'a\nline', 'a\u200b', 'e\u0301'):
+                with self.subTest(field=field, value=value), self.assertRaises(ValueError):
+                    ev.validate(self.root, [self.row | {field: value}])
+        ev.validate(self.root, [self.row | dict(session='אחד', source='джерело')])
+
+    def test_partial_clip_overlap(self):
+        other = self.record('b', ['wind', 'traffic'])
+        path = self.root / other['path']
+        data = path.read_bytes()[:-ev.SIZE] + b'a' * ev.SIZE
+        path.write_bytes(data)
+        other['sha256'] = hashlib.sha256(data).hexdigest()
+        ev.validate(self.root, [self.row, other])
+        for split in ('train', 'test'):
+            for reverse in (True, False):
+                rows = [self.row, other | dict(split=split)]
+                with self.subTest(split=split, reverse=reverse), self.assertRaisesRegex(
+                        ValueError, 'PCM clip crosses splits'):
+                    ev.validate(self.root, rows[::-1] if reverse else rows)
+
+    def test_invalid_row_types(self):
+        for row in (None, [], self.row | dict(labels=[{}])):
+            with self.subTest(row_type=type(row)), self.assertRaises(ValueError):
+                ev.validate(self.root, [row])
+
     def test_metrics(self):
         preds = iter(['unknown', 'drone', 'drone', 'drone'])
         result = ev.evaluate(self.root, [self.row], lambda pcm: next(preds))

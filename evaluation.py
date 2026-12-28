@@ -6,10 +6,11 @@ import io
 import json
 from collections import Counter
 from pathlib import Path
+import unicodedata
 import wave
 
 import lan
-from monitor import Gate, LABELS, SIZE, classify
+from monitor import Gate, LABELS, SIZE, classify, unique_object
 
 CATEGORIES = dict(drone='drone', aircraft='aircraft', traffic='vehicle',
                   machinery='machinery', wind='ambient', animals='ambient',
@@ -39,11 +40,19 @@ def validate(root, rows):
     if not isinstance(rows, list) or not rows:
         raise ValueError('empty corpus')
     sessions, sources, recordings = set(), {}, set()
+    clip_splits = {}
     coverage = {split: Counter() for split in SPLITS}
     for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError('expected a session object')
         for field in ('session', 'source', 'license', 'permission', 'path', 'sha256', 'split'):
             if not isinstance(row.get(field), str) or not row[field].strip():
                 raise ValueError(f'missing {field}')
+        for field in ('session', 'source'):
+            value = row[field]
+            if (value != value.strip() or not value.isprintable()
+                    or not unicodedata.is_normalized('NFC', value)):
+                raise ValueError(f'ambiguous {field} identifier')
         split = row['split']
         if split not in SPLITS or row['session'] in sessions:
             raise ValueError('invalid split or repeated session')
@@ -51,12 +60,17 @@ def validate(root, rows):
         if sources.setdefault(row['source'], split) != split:
             raise ValueError('source crosses splits')
         labels = row.get('labels')
-        if not isinstance(labels, list) or not labels or any(x not in CATEGORIES for x in labels):
+        if not isinstance(labels, list) or not labels or any(
+                not isinstance(x, str) or x not in CATEGORIES for x in labels):
             raise ValueError('invalid categories')
         coverage[split].update(labels)
         digest = hashlib.sha256()
         for clip in audio(root, row):
             digest.update(clip)
+            # Keep only temporary fingerprints. Session hashes miss overlapping crops.
+            key = hashlib.sha256(clip).digest()
+            if clip_splits.setdefault(key, split) != split:
+                raise ValueError('PCM clip crosses splits')
         if digest.digest() in recordings:
             raise ValueError('duplicate PCM session')
         recordings.add(digest.digest())
@@ -139,7 +153,7 @@ def main():
     raw = args.manifest.read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
     root = args.manifest.resolve().parent
-    rows = json.loads(raw)
+    rows = json.loads(raw, object_pairs_hook=unique_object)
     coverage = validate(root, rows)
     split = 'validation'
     if args.test_sha256 is not None:
