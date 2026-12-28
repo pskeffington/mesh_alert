@@ -1,6 +1,18 @@
-# Execution roadmap
+# Mesh-Alert roadmap
 
-The product goal is one manufacturer integration that can serve an opt-in fleet across regions. The Linux station supplies a reference for audio, timing and local behavior. The national service coordinates policy and coverage. Only nearby independent sources can corroborate an advisory.
+Start with one microphone. If your Linux host can already read an authorized audio input, you can [run the station](docs/installation.md) with a compatible local Qwen runtime and inspect advisories in dry-run mode. No fleet account, subscription, radio or dedicated sensor is required. A camera or doorbell must expose a compatible audio path. Field accuracy and range remain unverified.
+
+## What you can build with Mesh-Alert
+
+| Component | What it provides | Availability and license |
+|---|---|---|
+| Standalone station | Local capture, classification requests, advisory logic and optional Meshtastic output | Available prototype under [MIT](LICENSE). Model weights and dependencies retain their own terms. |
+| OEM audio ingest SDK | Connect an existing firmware, application or gateway audio stream to the local classifier without replacing the manufacturer's capture pipeline | Planned proprietary package, separately licensed and distributed. Local integration must work without fleet enrollment. |
+| Nationwide synchronization backend | Corroborate nearby observations within regions and coordinate timing policy and coverage summaries across regions | Planned proprietary service with separate access terms. Participation is opt-in and limited to eligible metadata. |
+
+The public interface descriptions, generated examples published here and station code remain MIT. Maintain SDK implementation and backend services in separate private repositories with independent builds, versioning and release controls. Neither may become a build or runtime dependency of the base station. The public contracts remain available for independent implementations.
+
+## Phase 1 · Evaluate one site
 
 ## Standalone station
 
@@ -15,7 +27,11 @@ The product goal is one manufacturer integration that can serve an opt-in fleet 
 
 Do not infer accuracy from synthetic tests. Keep recordings and local configuration outside Git. Evaluate model changes against the same held-out sessions.
 
+**M5 independence check.** The station maintainer must install from a clean checkout with no proprietary packages, service credentials or public network access after dependency setup. Replay generated clips against a local test provider. Verify expected advisories, zero fleet connections and successful rollback. Record the steps and results separately from live model tests.
+
 ## Unified mesh network
+
+### Phase 2 · Connect existing devices and evaluate nearby observations
 
 All stages from M6 onward are planned. Preserve standalone monitoring and the MIT base. Follow the [network protocol](docs/unified-mesh.md) and [SDK contract](docs/architecture.md#oem-audio-ingest-sdk). M6 and SDK work can begin from M0 in parallel with M1–M5. Run M6 → M7 → M8 in order. M9 also requires M4, M6b and approval for field work.
 
@@ -28,7 +44,11 @@ All stages from M6 onward are planned. Preserve standalone monitoring and the MI
 | M8 Correlation | Verification lead | Pass all synthetic cases in the protocol. Show that backend failure leaves local decisions unchanged. |
 | M9 Field evaluation | Site operators | Complete M4 and M8. Measure timing error and compare local and network results on the same held-out sessions. Publish sanitized results and limitations before requesting deployment approval. |
 
+**M6a packaging check.** Publish the interface and generated conformance vectors here. The SDK maintainer must build the separately versioned package outside the public tree. Verify the public checkout contains no private binaries, build references or credentials. Test the same vectors against both the reference adapter and the packaged SDK.
+
 ## Fleet acceptance
+
+### Phase 3 · Verify regional and nationwide capacity
 
 M10–M12 use generated traffic only. The counts are proposed concurrent simulated sources. They establish no installed base, field accuracy or national coverage.
 
@@ -37,8 +57,19 @@ M10–M12 use generated traffic only. The counts are proposed concurrent simulat
 | M10 Collector | M8 | Backend lead | 100 sources. Reconcile every event under retries, restart and overflow. Zero duplicate votes or changed local decisions. |
 | M11 Regional | M10 | Reliability lead | 10,000 sources across at least two regions and two tenants. Pass partition, recovery, withdrawal and isolation tests. |
 | M12 National | M11 | Platform lead | 1,000,000 sources. Pass the load protocol including regional failover, policy rollback and aggregate reconciliation. Publish resource and cost measurements. |
+
+### Phase 4 · Integrate and pilot on participating devices
+
+M13 can proceed alongside capacity testing. M14 brings the two tracks together.
+
+| Gate | Entry | Accountable role | Required evidence |
+|---|---|---|---|
 | M13 OEM integration | M6b, M8 | Independent integrator | Build a clean host application from the SDK package and guide without editing SDK internals. Pass conformance, upgrade and rollback on target hardware. Record integration time and dependencies. |
 | M14 Fleet pilot | M5, M9, M12, M13 | Pilot lead | Obtain human approval before rollout. Run a limited opt-in multi-region pilot. Meet frozen field and reliability targets, demonstrate withdrawal and rollback, and obtain independent review before requesting expansion. |
+
+**M13 integration check.** An independent device team must complete setup from the versioned package, compatibility matrix and guide. Record time to first valid advisory against a budget agreed before testing. Confirm local operation with no service credentials, reject unsupported firmware profiles and reproduce rollback without changing the host capture API.
+
+**M14 participation check.** Exercise enrollment, regional outage, recovery and withdrawal in each pilot region. Verify zero exports before consent or after withdrawal, discard pending exports on withdrawal and confirm deletion against the declared retention policy. Compare local decisions with export disabled using identical replay inputs. Publish a sanitized report of supported profiles, monitored hours, observed gaps and regional results.
 
 M3 remains required for radio-enabled releases. No simulation authorizes deployment. Evaluate actual geographic coverage separately by participating region, eligible source-hours and outages. Mark unobserved areas unknown.
 
@@ -46,4 +77,4 @@ M3 remains required for radio-enabled releases. No simulation authorizes deploym
 
 Start with the M6 event schema and M6a fixture suite. Review the same gap, restart and clock-step vectors against both interfaces before connecting a collector.
 
-For each gate, record the source SHA, responsible engineer, independent reviewer, environment, commands, fixture versions, thresholds, observed results, skipped checks and pass, fail or blocked decision under `docs/evidence/`. Separate simulations, hardware and field results. Missing required evidence blocks closure. Keep private identifiers and recordings outside Git. Human approval is required for deployment and release.
+For each gate, record the source SHA, responsible engineer, independent reviewer, environment, commands, fixture versions, thresholds, observed results, skipped checks and pass, fail or blocked decision in a sanitized summary under `docs/evidence/`. Separate simulations, hardware and field results. Missing required evidence blocks closure. Keep private identifiers and recordings outside Git. Human approval is required for deployment and release.
