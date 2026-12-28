@@ -155,3 +155,5 @@ finally:
     except subprocess.TimeoutExpired:p.kill();p.wait()
 PY
 ```
+
+See the follow-up [artifact verification](model-rights.md) for the matched conversion revision and license hold.
