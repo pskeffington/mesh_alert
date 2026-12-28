@@ -23,6 +23,10 @@ SIZE = 3 * 16000 * 2
 PROVIDERS = ('input_audio', 'audio_url', 'fft')
 
 
+def reject_constant(_):
+    raise ValueError('invalid JSON number')
+
+
 def unique_object(pairs):
     obj = dict(pairs)
     if len(obj) != len(pairs):
@@ -72,7 +76,7 @@ def request_label(wav_bytes, model, port, provider, endpoint=None):
         raw = res.read(16385)
         if len(raw) > 16384 or res.length:
             raise ValueError('invalid response size')
-        reply = json.loads(raw, object_pairs_hook=unique_object)
+        reply = json.loads(raw, object_pairs_hook=unique_object, parse_constant=reject_constant)
         if not isinstance(reply, dict) or 'error' in reply:
             raise ValueError('invalid response')
         choices = reply['choices']
@@ -84,7 +88,9 @@ def request_label(wav_bytes, model, port, provider, endpoint=None):
         message = choice['message']
         if (choice.get('finish_reason') != 'stop' or choice.get('error') is not None
                 or message.get('error') is not None
-                or message.get('refusal') or message.get('tool_calls')
+                or message.get('refusal') is not None
+                or message.get('function_call') is not None
+                or message.get('tool_calls') not in (None, [])
                 or message.get('role', 'assistant') != 'assistant'):
             raise ValueError('incomplete response')
         label = message['content']
