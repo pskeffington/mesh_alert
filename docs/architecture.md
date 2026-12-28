@@ -100,6 +100,18 @@ Planned path for an authorized doorbell, camera or standalone microphone. See [d
 4. **Route locally.** Apply the private audience and urgency policy before delivery. The home path works without an account, SDK, radio or collector. Keep household alerts off the existing fixed drone radio path.
 5. **Share selectively.** A separate exporter can submit eligible outdoor observations to the regional service. The collector independently enforces class, timing and enrollment rules. National coordination receives coarse aggregates only.
 
+### Homeowner verification and reporting
+
+The first planned emergency reporting path ends with a person. A participating homeowner receives a possible incident advisory, assesses what they can safely observe and independently decides whether to contact emergency services. This path requires no agency interface. The [interaction contract](detectors-and-alerts.md#homeowner-verification-and-reporting) separates three kinds of information.
+
+| Owner | State | Boundary |
+|---|---|---|
+| Station or regional collector | Sensor observation or corroborated advisory | Only sensor evidence contributes to the existing quorum. No resident response can create a second source. |
+| Resident client | Consent, notice acknowledgment and optional assessment per recipient and incident | Keep local and separate from inference. Neither a lack of response nor conflicting assessments changes anyone else's notice. |
+| Homeowner and telephone service | Independently initiated emergency call | Outside Mesh-Alert. An optional user-initiated handoff to a dialer conveys no call outcome. Dispatch status is unknown. |
+
+The public reference design uses synthetic notices and a fake dialer. The OEM audio SDK supplies samples only to the local processing path and needs no resident contacts or calling privileges. The nationwide backend receives no homeowner assessments, identities or call activity. Loss of service must never block independent use of a phone.
+
 ### Distribution boundaries
 
 | Deliverable | Repository and dependency rule |

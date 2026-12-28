@@ -35,7 +35,7 @@ Do not infer accuracy from synthetic tests. Keep recordings and local configurat
 
 ### Phase 2 · Connect existing devices and evaluate nearby observations
 
-All stages from M6 onward are planned. Preserve standalone monitoring and the MIT base. Follow the [network protocol](docs/unified-mesh.md) and [SDK contract](docs/architecture.md#oem-audio-ingest-sdk). M6 and SDK work can begin from M0 in parallel with M1–M5. After M6 run M7 and M6c in parallel. M8 requires M7 and M6d. M9 requires M4, M6b, M6e, M8 and approval for field work. Local detector evaluation can proceed without a backend.
+All stages from M6 onward are planned. Preserve standalone monitoring and the MIT base. Follow the [network protocol](docs/unified-mesh.md) and [SDK contract](docs/architecture.md#oem-audio-ingest-sdk). M6 and SDK work can begin from M0 in parallel with M1–M5. After M6 run M7 and M6c in parallel. M8 requires M7 and M6d. M9 requires M4, M6b, M6e, M6f, M8 and approval for field work. Local detector evaluation can proceed without a backend.
 
 | Stage | Owner | Exit criteria |
 |---|---|---|
@@ -45,11 +45,25 @@ All stages from M6 onward are planned. Preserve standalone monitoring and the MI
 | M6c Detector registry | Station lead | After M6 and M6a reference, replay alarm cadence and impact fixtures through one capture stream. Require exact expected per-class decisions across overlaps, gaps, unknown input and detector timeouts. Preserve drone-only output and enforce frozen resource limits. |
 | M6d Notification policy | Privacy reviewer | After M6c, exercise every scope and priority against the [routing matrix](docs/detectors-and-alerts.md). Require exact recipient sets and delivery counts, zero private exports, no unauthorized interruption and no scope increase on retry, outage or acknowledgment. |
 | M6e Detector qualification | Independent evaluator | After M6d, pass the [replay and outage protocol](docs/detectors-and-alerts.md#qualification-protocol) per class and device profile. Block unmeasured combinations. |
+| M6f Homeowner verification | Client lead and independent privacy reviewer | After M6d, run the [resident acceptance cases](#homeowner-acceptance). Use generated notices and a fake dialer. Require exact local state and zero external contacts. Can run alongside M6e. |
 | M7 Collection | Backend maintainer | Authenticate stations. Reject spoofed identities and invalid records. Deduplicate retries across collector restarts. Bound the offline queue and count losses. |
 | M8 Correlation | Verification lead | Pass all synthetic cases including cross-class isolation, replay and rate limits. Show that backend failure leaves local decisions unchanged. |
 | M9 Field evaluation | Site operators | Apply all M9 prerequisites above. Run a consented, non-dispatch shadow evaluation. Measure timing error and compare local and network results on the same held-out sessions. Publish sanitized results and limitations before requesting deployment approval. |
 
 **M6a packaging check.** Publish the interface and generated conformance vectors here. The SDK maintainer must build the separately versioned package outside the public tree. Verify the public checkout contains no private binaries, build references or credentials. Test the same vectors against both the reference adapter and the packaged SDK.
+
+### Homeowner acceptance
+
+These gates cover [voluntary homeowner reporting](docs/detectors-and-alerts.md#homeowner-verification-and-reporting). Keep evidence separate from detector accuracy. No test may place a real emergency call.
+
+| Gate | Required evidence |
+|---|---|
+| M6f · Consent | Replay disabled, enrolled, out-of-area, withdrawn, expired and restarted clients. Require exactly the authorized recipients, no stale prompts and no retained assessments after deletion. Verify receipt without microphone enrollment. |
+| M6f · Decision | Exercise each action, no response, repeated taps, conflicting residents, quiet hours and simultaneous incidents. Verify readable text without sound, recipient-only acknowledgment and no changed sensor votes or automatic escalation. |
+| M6f · Call boundary | With a fake dialer test an explicit request before any assessment, cancellation, unavailable dialer and offline operation. Require one mock handoff per deliberate request, none on other actions, no transmitted incident data and zero claims of completed calls or dispatch. |
+| M8 · Isolation | Replay the [response boundary](docs/unified-mesh.md#resident-response-boundary) cases. Require zero accepted resident fields, extra votes or suppressed notices to others. |
+| M9 · Human review | Use informed volunteers, labeled exercises and simulated calls only. Freeze sample sizes, comprehension and response-time targets before enrollment. Measure delivery, time to assessment, nonresponse, disagreement and mistaken belief that help was sent. Report denominators, misses and uncertainty. Stop and revise if anyone mistakes a simulated action for dispatch. |
+| M13–M14 · Integration and pilot | Recheck opt-in, withdrawal, accessible notices and simulated handoff on each supported client. Require independent sign-off and rollback rehearsal. Keep agency routing disabled. Report homeowner results separately from any future agency trial. |
 
 ## Fleet acceptance
 
@@ -69,7 +83,7 @@ M13 can proceed alongside capacity testing. M14 brings the two tracks together.
 
 | Gate | Entry | Accountable role | Required evidence |
 |---|---|---|---|
-| M13 OEM integration | M6b, M6e, M8 | Independent integrator | Build a clean host application from the SDK package and guide without editing SDK internals. Pass conformance, upgrade and rollback on target hardware. Record integration time and dependencies. |
+| M13 OEM integration | M6b, M6e, M6f, M8 | Independent integrator | Build a clean host application from the SDK package and guide without editing SDK internals. Pass conformance, upgrade and rollback on target hardware. Record integration time and dependencies. |
 | M14 Fleet pilot | M5, M9, M12, M13 | Pilot lead | Obtain human approval before rollout. Run a limited opt-in multi-region pilot. Meet frozen field and reliability targets, demonstrate withdrawal and rollback, and obtain independent review before requesting expansion. |
 
 **M13 integration check.** An independent device team must complete setup from the versioned package, compatibility matrix and guide. Record time to first valid advisory against a budget agreed before testing. Confirm local operation with no service credentials, reject unsupported firmware profiles and reproduce rollback without changing the host capture API.

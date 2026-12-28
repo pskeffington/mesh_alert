@@ -31,6 +31,10 @@ Apply the [notification policy](detectors-and-alerts.md) before export and indep
 
 Partition correlation by tenant, authorized area and exact class under compatible detector policies. Require class-specific timing and distance budgets before applying the pair test below. Count each physical microphone once per incident. A drone and an impact cannot corroborate each other. Corroboration permits review and scoped delivery only. It cannot establish causality or increase urgency.
 
+### Resident response boundary
+
+A [homeowner assessment](detectors-and-alerts.md#homeowner-verification-and-reporting) is never a sensor observation. Reject injected acknowledgment, resident identity, assessment or call-status fields. Replay two residents responding to one source and require zero corroborated pairs. Replay opposite assessments after a valid pair and require unchanged membership, priority and delivery to other eligible residents. A transport receipt indicates delivery only.
+
 ## Timing and corroboration
 
 Chrony can discipline the host clock. Measure device buffering and pipeline delay separately with a shared reference signal. Repeat under load and after restarts. Include clock error, device delay uncertainty and drift in the bound. Invalidate timing after a clock step until it is qualified again.
