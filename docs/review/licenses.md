@@ -43,7 +43,7 @@ Assess [GPLv3 sections 0–6](https://www.gnu.org/licenses/gpl-3.0.en.html) and 
 | L02 | Owner declaration recorded | No external contributor clearance is pending for the reviewed first-party work. Refer proposed changes to future licensing terms to qualified counsel before distribution. |
 | L03 | Open | Qualified counsel records GPL analysis per radio variant and packaging method, including any proposed boundary change. |
 | L04 | Open | Release engineer reconciles final artifact hashes, SBOM, licenses, notices, source delivery and native build flags against actual shipped files. |
-| L05 | Open | Model and data stewards supply exact revisions, provenance, redistribution rights, consent and use restrictions. Exclude unapproved inputs. |
+| L05 | Open | Model and data stewards supply exact revisions, provenance, redistribution rights, consent and use restrictions. Exclude unapproved inputs. The evaluated Qwen2.5-Omni-3B pair is on hold under the [research license review](THIRD_PARTY_NOTICES.md#qwen25-omni-3b-evaluation-artifacts). |
 | L06 | Open | Owner obtains brand and artwork clearance and records separate human authorization for each proposed distribution after applicable decisions close. |
 
 Record decision date, named approver, artifact digest, jurisdiction, conditions and evidence reference when closing an entry. Reopen affected decisions on changes to components, packaging, recipients or use.
