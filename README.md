@@ -45,3 +45,7 @@ Dry run is the default. Install the [radio dependencies](docs/installation.md#op
 Only fixed advisory text, station and UTC go to the radio. Submitted means the API accepted the call. Confirm receipt on a second node. Connection failures can restart the service. No message replay.
 
 Prototype only. No field accuracy or range established. See [roadmap](ROADMAP.md) for acceptance tests.
+
+## Private one-shot diagnostics
+
+[Camera format checks and independent clock health](docs/private-checks.md) run outside the classification service. Neither command opens a radio, records audio or starts playback.

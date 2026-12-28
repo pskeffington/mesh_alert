@@ -3,3 +3,11 @@ __pycache__/
 *.wav
 *.pcm
 *.env
+
+# Operator-only inventory and media
+private.json
+*.rtsps
+*.sdp
+*.m4a
+*.pcap
+*.pcapng
