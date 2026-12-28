@@ -4,16 +4,20 @@ Review owner is the release engineering reviewer. Source is `review/administrati
 
 ## First-party record
 
+On 2026-12-28 the repository owner stated that there are no external contributors and the owner retains all rights to first-party work. This resolves the contributor inventory question by owner declaration. The declaration covers original project material only. Existing MIT grants remain in place. Third-party packages, models, datasets and marks retain their respective terms.
+
+A follow-up check of main at `ec70a0bfd2b8d10d9d3fb3878d8c59a2a5e98890` found 26 commits under Paul Skeffington and no change to LICENSE since the inventory baseline. The two additional documentation commits are outside the baseline SBOM. Git authorship corroborates the declaration but cannot independently prove legal title.
+
 The [MIT notice](../../LICENSE) identifies Paul Skeffington, copyright 2026. The initial commit `c9c631ca2d8381277fc15c819268a9a6006a57de` contains the same license. The [README](../../README.md#license) describes the base program and documentation as MIT. Retain the complete notice, including the disclaimer, with copies or substantial portions. Account for already distributed MIT copies separately from any prospective terms. Do not represent a later choice as withdrawing prior grants.
 
 | Material | Evidence and remaining ownership question |
 |---|---|
-| Capture, inference, gating, persistence and radio adapters | Root Python modules and shell launchers carry the repository-level declaration. Confirm authorship, employer rights, copied snippets and any assignment records. |
+| Capture, inference, gating, persistence and radio adapters | Root Python modules and shell launchers carry the repository-level declaration. Owner declaration recorded. Check any copied snippets separately. |
 | Configuration, packaging and validation | Service files, scripts, CI, tests, benchmark and evaluation code are in the source tree. Check borrowed templates, fixture origins and contributor grants. |
 | Documentation and evidence | Markdown, examples and generated measurements are tracked. Confirm permission for extracts and data publication independently of rights to code. |
 | Identity and future assets | The name appears in text. No grant of third-party brand rights is inferred. Record creators and permissions before adding marks, fonts or visual assets. |
 
-At the baseline, `git ls-tree -r --name-only HEAD` identified 52 files. `git shortlog -sn HEAD` showed 24 commits under one author name. `git log --oneline -- LICENSE` showed only the initial commit. `git diff c9c631c HEAD -- LICENSE` was empty. Git attribution alone cannot establish chain of title or authority to relicense. Check external contribution records and contracts with the owner.
+At the baseline, `git ls-tree -r --name-only HEAD` identified 52 files. `git shortlog -sn HEAD` showed 24 commits under one author name. `git log --oneline -- LICENSE` showed only the initial commit. `git diff c9c631c HEAD -- LICENSE` was empty. Git attribution alone cannot establish chain of title or authority to relicense. Retain the owner declaration alongside any future rights records.
 
 ## Distribution matrix
 
@@ -36,7 +40,7 @@ Assess [GPLv3 sections 0–6](https://www.gnu.org/licenses/gpl-3.0.en.html) and 
 | ID | Status | Accountable reviewer and closure evidence |
 |---|---|---|
 | L01 | Recorded | Maintainer preserves historical MIT notice and initial commit. No amendment proposed here. |
-| L02 | Open | Owner and counsel verify contributor rights and any proposed future licensing scope in writing. |
+| L02 | Owner declaration recorded | No external contributor clearance is pending for the reviewed first-party work. Refer proposed changes to future licensing terms to qualified counsel before distribution. |
 | L03 | Open | Qualified counsel records GPL analysis per radio variant and packaging method, including any proposed boundary change. |
 | L04 | Open | Release engineer reconciles final artifact hashes, SBOM, licenses, notices, source delivery and native build flags against actual shipped files. |
 | L05 | Open | Model and data stewards supply exact revisions, provenance, redistribution rights, consent and use restrictions. Exclude unapproved inputs. |
