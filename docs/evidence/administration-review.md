@@ -34,7 +34,7 @@ git archive HEAD -- . ':(exclude)docs/review' | tar -x -C "$tmp"
 (cd "$tmp" && PIP_NO_INDEX=1 python -B -m unittest tests.test_install -v)
 ```
 
-A Python standard-library consistency check exited zero for the SPDX JSON. It matched the baseline tree's 52 file names and both digests per blob, recalculated the package verification code, checked unique IDs and relationship endpoints across 41 packages and matched all 16 normalized requirements pins. Formal SPDX schema validation and artifact-level reconciliation remain open.
+A Python standard-library consistency check exited zero for the SPDX JSON. It matched the baseline tree's 52 file names and both digests per blob, recalculated the package verification code, checked unique IDs and relationship endpoints across 41 packages and matched all 16 normalized requirements pins. See the subsequent schema check below. Artifact-level reconciliation remains open.
 
 ## Diff and disposition
 
@@ -43,3 +43,31 @@ Reproduce the tested patch with `git diff --binary b63c2b7 f1a66a4`. SHA-256 was
 M00 inventory, M01 [boundary proposal](../review/README.md), M02 [mock contract](../review/admin/API.md) and M03 local checks are delivered for review. Distribution remains blocked by [open decisions L03–L06](../review/licenses.md), including GPL analysis, actual package contents, asset permissions and brand clearance. The administration exercise has synthetic credentials, simulated time and volatile state. Production use requires separate design and approval. No release, merge, deployment or filing is authorized by these results.
 
 On 2026-12-28 the owner confirmed sole first-party rights and no external contributors. See L02 for the updated record. This follow-up changes only the review record and leaves the tested code unchanged.
+
+## M5 schema and CI inventory check
+
+Codex checked the unchanged [baseline SPDX file](../review/mesh-alert.spdx.json) at clean review commit `47107df3e7a213060c1b4eedbdcf2984e9d88b8e`. Its SHA-256 was `fb03c97bebd73977a0520eadc57e7a579df313fd95d4d8c9bafa8ab5b9bb8a5b`. The [official SPDX 2.3 JSON schema](https://raw.githubusercontent.com/spdx/spdx-spec/v2.3/schemas/spdx-schema.json) had SHA-256 `239208b7ac287b3cf5d9a9af23f9d69863971102a5e1587a27a398b43490b89b`. Schema validation passed, exit 0. Five negative controls each removed one required document property. All five were rejected.
+
+The following reproduces the check with CPython 3.14.10, fastjsonschema 2.21.2 in an isolated temporary environment and the verified schema path in SCHEMA. No validator dependency was added to the station.
+
+```sh
+python -I - "$SCHEMA" <<'PY'
+import fastjsonschema,json,sys
+schema=json.load(open(sys.argv[1]))
+check=fastjsonschema.compile(schema,use_default=False)
+d=json.load(open('docs/review/mesh-alert.spdx.json'))
+check(d)
+for field in schema['required']:
+    try:
+        check({k:v for k,v in d.items() if k!=field})
+    except fastjsonschema.JsonSchemaException:
+        continue
+    raise AssertionError(field)
+PY
+```
+
+`git diff --exit-code b63c2b7 6b6eea3 -- requirements-baseline.txt requirements-radio.txt scripts/audit.py .github/workflows/validate.yml` exited 0. The source file inventory itself remains scoped to b63c2b7.
+
+For [run 52375663368](https://github.com/pskeffington/mesh_alert/actions/runs/52375663368) on `6b6eea3c091cf87347d7dca895ad3d5c16866a77`, jobs 162002874054 and 162002874425 each emitted 18 package records. A comparison lowercased names and replaced runs of hyphens, underscores and periods with one hyphen. Exact name/version equality against the 16 pins plus pip 26.2.2 and setuptools 84.1.0 passed for each job. All 18 versions matched the inventory. This covers the audited virtual environments only.
+
+Sixteen license strings matched per job. NumPy returned a copyright line and pyserial returned the generic family BSD. Use the [upstream notice review](../review/THIRD_PARTY_NOTICES.md) and inspect the actual wheel contents before distribution. The audit script accepts nonempty metadata. It cannot independently clear license compatibility, native dependencies, or embedded notices. L04 remains open for actual packaged artifacts.
