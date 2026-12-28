@@ -18,6 +18,12 @@ Raw household audio stays local by default; no speech transcription, voice ident
 
 Read the [Privacy-first production engineering decision](docs/privacy-first.md) for consent requirements, retention/deletion, country-specific legal approval and mandatory release gates. These are development and qualification requirements, not a claim of implemented compliance.
 
+## Primary build feature: authorized audio URLs
+
+In addition to local microphones, the first release must accept operator-configured audio-capable UniFi Protect or comparable network stream URLs. The operator should be able to supply and replace an approved URL through protected local configuration, with a non-sensitive source alias, without changing classifier code. Credentials and addresses are never committed, logged or included in advisory messages.
+
+**Status:** Network URL ingestion is a required, pending implementation. The current source accepts local ALSA microphone input only. Compatibility with particular devices and URL protocols must be established using authorized test feeds. See the [integration acceptance sequence](ROADMAP.md#primary-build-requirement--authorized-audio-url-input).
+
 ## Start locally
 
 Use [installation and removal](docs/installation.md) and [qualify a local runtime](docs/model-compatibility.md) before service use. The default uses an audio server on loopback. A separate inference host can serve the same API over verified HTTPS on a private LAN. No model is bundled.
