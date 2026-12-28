@@ -1,6 +1,12 @@
-# mesh_alert
+# Mesh-Alert
 
-Automated mesh-drone alert system for Linux. An audio-capable local Qwen model listens to three-second clips and classifies each as drone, aircraft, vehicle, machinery, ambient or unknown. Two consecutive drone labels trigger one unconfirmed advisory. The microphone runs continuously. No text transcription or FFT prefilter is required.
+Mesh-Alert turns an existing Linux audio input into a local listening station for possible drone activity. The goal is a [unified mesh network](docs/unified-mesh.md) where independent stations can corroborate observations while each site retains control of its audio.
+
+**Available today** — A station sends three-second clips to an audio-capable Qwen runtime. Two consecutive drone labels trigger one unconfirmed advisory. Optional Meshtastic broadcast distributes that advisory.
+
+**Planned** — An opt-in backend will correlate timestamped observations from separate stations. The current monitor does not upload events, synchronize microphones or locate aircraft.
+
+See the [roadmap](ROADMAP.md), [security guidance](SECURITY.md) and [MIT license](LICENSE).
 
 ## Start locally
 
@@ -36,7 +42,7 @@ journalctl --user -u mesh-alert.service -f
 
 The user service starts at login and restarts on exit. For unattended boot configure user lingering, device permissions and separate startup for the inference server. Verify microphone access after logout. Stop with `systemctl --user disable --now mesh-alert.service`.
 
-Each JSON line includes clip number, skipped count, classification, UTC and age since capture completed. The newest pending clip replaces an older one if inference falls behind. Gaps interrupt confirmation. Results older than six seconds are discarded. Unavailable or invalid inference suppresses alerts and retries on the next clip. Investigate missing logs, skipped clips or unavailable labels. Four consecutive known non-drone clips rearm the monitor. Cooldown is 120 seconds. The service persists the active latch and cooldown. Manual runs without STATE_DIRECTORY reset them.
+Each JSON line includes clip number, skipped count, classification, pre-inference UTC and age since capture completed. The newest pending clip replaces an older one if inference falls behind. Gaps interrupt confirmation. Results older than six seconds are discarded. Unavailable or invalid inference suppresses alerts and retries on the next clip. Investigate missing logs, skipped clips or unavailable labels. Four consecutive known non-drone clips rearm the monitor. Cooldown is 120 seconds. The service persists the active latch and cooldown. Manual runs without STATE_DIRECTORY reset them.
 
 ## Optional Meshtastic broadcast
 
@@ -45,3 +51,7 @@ Dry run is the default. Install the [radio dependencies](docs/installation.md#op
 Only fixed advisory text, station and UTC go to the radio. Submitted means the API accepted the call. Confirm receipt on a second node. Connection failures can restart the service. No message replay.
 
 Prototype only. No field accuracy or range established. See [roadmap](ROADMAP.md) for acceptance tests.
+
+## License
+
+The Mesh-Alert base program and its documentation are available under the [MIT License](LICENSE). Preserve the copyright and permission notice when redistributing copies or substantial portions. Model weights, datasets and third-party software retain their own licenses.

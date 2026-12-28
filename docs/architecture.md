@@ -60,3 +60,10 @@ journald settings before unattended operation. Set an approved retention
 window and size cap with the host administrator. Avoid retaining inference
 request bodies, FFmpeg traces, core dumps or speech. Check the host's core
 collector independently, as piped collectors can bypass resource limits.
+
+## Network boundary
+
+The inference host classifies audio. The Meshtastic station relays text.
+Neither combines independent detections. The proposed [unified mesh backend](unified-mesh.md)
+would receive event metadata through a separate optional exporter. Local
+capture, decisions and radio operation must continue when it is unavailable.

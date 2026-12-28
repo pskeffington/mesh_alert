@@ -1,5 +1,7 @@
 # Execution roadmap
 
+## Standalone station
+
 | Stage | Status | Exit criteria |
 |---|---|---|
 | M0 Audio pipeline | Implemented | FFmpeg mono 16 kHz PCM, verified byte-preserving WAV request and explicit label parsing |
@@ -10,3 +12,14 @@
 | M5 Release | Isolated core install tested | Pin validated server and client environments, automate Linux tests and document rollback |
 
 Do not infer accuracy from synthetic tests. Keep recordings and local configuration outside Git. Evaluate model changes against the same held-out sessions.
+
+## Unified mesh network
+
+All network stages are planned. The [design and test protocol](docs/unified-mesh.md) covers the optional backend. Standalone monitoring remains usable throughout.
+
+| Stage | Owner | Exit criteria |
+|---|---|---|
+| M6 Station events | Capture maintainer | Version event records. Test restart identity, dropped clips, clock steps and missing timing data. Verify export contains no audio. |
+| M7 Collection | Backend maintainer | Authenticate stations. Reject spoofed identities and invalid records. Deduplicate retries across collector restarts. Bound the offline queue and count losses. |
+| M8 Correlation | Verification lead | Pass all synthetic cases in the protocol. Show that backend failure leaves local decisions unchanged. |
+| M9 Field evaluation | Site operators | Complete M4 and M8. Measure timing error and compare local and network results on the same held-out sessions. Publish sanitized results and limitations before requesting deployment approval. |

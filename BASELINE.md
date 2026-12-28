@@ -1,5 +1,7 @@
 # Rotor Mesh | Linux acoustic monitor
 
+> This document covers the legacy one-second FFT pipeline. For the current three-second monitor and user service, start with the [Mesh-Alert guide](README.md).
+
 A single microphone feeds FFmpeg and a Python process. Each complete second of mono 16 kHz signed little-endian PCM produces a decision. JSON lines go to stdout. Only candidate text goes to a USB Meshtastic radio. No raw audio is saved. No location, tracking or identity estimate.
 
 ## Run on Garuda / Arch Linux
