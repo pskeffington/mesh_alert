@@ -1,0 +1,4 @@
+{"station":"DEMO","clip":2,"utc":"2026-01-01T12:00:00+00:00","skipped":0,"age_ms":95,"label":"drone","status":"dry-run"}
+{"version":"mesh-alert.observation/1","station":"DEMO","clip":3,"processed_at":"2026-01-01T12:00:03Z","skipped":0,"age_ms":110,"classification":{"status":"classified","label":"unknown","provider":"input_audio"},"advisory":{"status":"none"},"direction_observation":{"status":"unknown","reason":"no_observation"}}
+{"station":"DEMO","clip":5,"utc":"2026-01-01T12:00:09Z","skipped":1,"age_ms":120,"label":"unavailable"}
+{"station":"DEMO","clip":6,"utc":"2026-01-01T12:00:12Z","skipped":0,"age_ms":6100,"label":"stale"}

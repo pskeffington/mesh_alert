@@ -53,3 +53,5 @@ See the [classifier, advisory and direction contract](docs/classification-alert-
 ## Localized offline review
 
 Generate a static local observation report in English, Hebrew or Ukrainian from an authorized saved JSONL log. See [localized offline review](docs/localization.md). This presentation-only feature preserves existing model labels, log schema and radio messages.
+
+For a persistent, offline review queue with local acknowledgement, dismissal and decision history, see [Advisory review](docs/advisory-review.md). The review tool imports saved observations only. Acknowledgement never confirms an observation.
