@@ -10,6 +10,8 @@ Read [AGENTS.md](../AGENTS.md), [README](../README.md), [roadmap](../ROADMAP.md)
 2. Commit a public v1 window descriptor and generated golden vectors under `contracts/windows/v1/`. Define opaque source and session handles, clip sequence, first sample index, sample count, rate, discontinuity, clock domain, capture interval, qualification state and error bound. Specify units, half-open intervals, rounding, unknowns and version rejection. Keep PCM separate from metadata. Include expected outputs and rejection reasons.
 3. Agree on one native profile, mono signed 16-bit little-endian PCM at 16 kHz. Freeze any additional conversion tolerances and target resource budgets before scoring. Assign separate implementers and an independent reviewer. Record contract revision and fixture hashes in each workstream.
 
+4. Freeze the [multi-detector and notification cases](detectors-and-alerts.md). Keep the PCM interface independent of class. Supply synthetic labels for a transient spanning a boundary, a repeating alarm, simultaneous classes and unknown input. Define private routing expectations separately from export fixtures. No new live detectors or notification transports in M6/M6a.
+
 **Exit** — Both owners reproduce the same fixture hashes and agree on expected results for valid, malformed, gap, restart and clock-step cases. Fork A and B from this checkpoint into separate worktrees. Run both concurrently without waiting for the other implementation. Only the integrator changes shared vectors, shared documentation, CI or integration tests. A contract revision requires both lanes to rerun affected gates.
 
 ## Lane A · M6 station events
@@ -19,7 +21,7 @@ Capture maintainer owns `contracts/observations/v1/`, `observations.py`, focused
 | Gate | Implementation and acceptance |
 |---|---|
 | A1 Schema | Implement a closed versioned schema, serializer and validator using the observation fields in the network protocol. Define nullable timing and explicit eligibility reasons. Round-trip every valid fixture. Reject unsupported versions, extra fields, invalid ranges, reversed intervals and nonfinite values. Reject audio, transcripts, credentials and coordinates. |
-| A2 Identity and timing | Use a fresh session per start and increasing event sequence within it. Retries retain the same identity. Span both qualifying windows. Repeated starts must never reuse an event key. Inject a skipped window, expired calibration, unknown bound and clock step separately. None may yield an eligible observation until continuity and timing qualification are restored. Keep unqualified diagnostics local. |
+| A2 Identity and timing | Use a fresh session per start and increasing event sequence within it. Retries retain the same identity. Span the contributing samples for each decision, including both qualifying windows for the legacy drone gate. Assign distinct event sequences to simultaneous classes. Repeated starts must never reuse an event key. Inject a skipped window, expired calibration, unknown bound and clock step separately. None may yield an eligible observation until continuity and timing qualification are restored. Keep unqualified diagnostics local. |
 | A3 Monitor parity | Connect an optional in-memory observation sink after the existing advisory decision. Default off. Compare off, enabled, full and failing sinks with deterministic labels and time. Require identical local decisions, cooldown, rearm and fixed radio text. Bound buffering, count losses and keep capture independent of the consumer. No network transport. |
 
 ## Lane B · M6a ingest
@@ -38,7 +40,7 @@ Review A1–A3 and B1–B3 separately against the frozen fixtures. Require passi
 
 ## G2 · Combined replay
 
-After both public reviews pass, the integrator combines the commits in a clean worktree and owns `tests/test_ingest_observations.py`. Use an independent oracle, injected clocks, stub labels and dry-run radio. Feed identical streams through the Linux reference path and the host example. Supply identical synthetic timing descriptors for parity tests. Also exercise the actual unknown-time fallback.
+After both public reviews pass, the integrator combines the commits in a clean worktree and owns `tests/test_ingest_observations.py`. Use an independent oracle, injected clocks, stub labels and dry-run radio. Feed identical streams through the Linux reference path and the host example. Supply identical synthetic timing descriptors for parity tests. Also exercise the actual unknown-time fallback. Compare per-class identities, spans and eligibility using stub decisions on both paths. Require zero household exports and reject injected recipient or priority fields.
 
 * Two consecutive positive windows produce one local advisory and, with qualified timing, one eligible six-second observation. Sustained positives produce no duplicate. Compare all deterministic fields and verify generated identities separately.
 * Split positives with a gap or restart. Require zero cross-boundary confirmations. Invalidate timing without interrupting local operation and require zero eligible exports. Never substitute processing time for capture time.

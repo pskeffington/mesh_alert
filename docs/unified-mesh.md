@@ -20,9 +20,16 @@ The collector accepts no audio, transcripts, credentials in event bodies or prec
 | `session_id`, `sequence` | Fresh ID per monitor start and increasing event number. Deduplicate by station, session and sequence. |
 | `capture_start_utc`, `capture_end_utc` | UTC interval spanning the qualifying clips |
 | `clock_state`, `timing_error_ms` | Synchronization status and conservative capture error bound, unknown if unmeasured |
-| `label`, `model_revision`, `skipped` | Advisory class, classifier provenance and missing clip count |
+| `label`, `model_revision`, `skipped` | One allowlisted event class, classifier provenance and missing clip count |
+| `detector_id`, `detector_revision`, `policy_revision` | Registered detector, implementation version and eligibility policy. No recipient lists or urgency instructions. |
 
 The collector stamps receipt separately. The current monitor sets `utc` after taking a clip from the queue and before calling the classifier. Its monotonic age measures elapsed time since the clip was read. Neither establishes when sound reached the microphone.
+
+## Class and audience isolation
+
+Apply the [notification policy](detectors-and-alerts.md) before export and independently on receipt. Only explicitly enabled outdoor classes with a valid policy may leave the site. Reject household, unknown, expired or revoked records. Never use sender-selected recipients or priorities. Assign separate sequence numbers to simultaneous classes. Retries retain the original key.
+
+Partition correlation by tenant, authorized area and exact class under compatible detector policies. Require class-specific timing and distance budgets before applying the pair test below. Count each physical microphone once per incident. A drone and an impact cannot corroborate each other. Corroboration permits review and scoped delivery only. It cannot establish causality or increase urgency.
 
 ## Timing and corroboration
 
@@ -40,6 +47,9 @@ Replay generated fixtures with dry-run radio settings. Check both the number of 
 |---|---|
 | Two independent eligible stations exactly at the limit, delivered in reverse order | One corroborated pair |
 | Same pair one millisecond beyond the limit | No pair |
+| Simultaneous drone and impact, or two detectors on one microphone | No independent pair |
+| Household alarm, revoked consent or forged recipient fields | Reject at collection, zero downstream deliveries |
+| Qualified outdoor pair and one unsubscribed neighbor | One notice per eligible subscriber on the selected channel, none to the unsubscribed neighbor |
 | Retry after collector restart, repeated radio message or duplicate microphone feed | No additional independent vote |
 | Clock step, unknown error, expired event or missing clip in the qualifying sequence | No corroboration from that observation |
 | A matches B and B matches C, but A misses C | No three-station group |

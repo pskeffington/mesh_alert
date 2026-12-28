@@ -1,5 +1,7 @@
 # Mesh-Alert roadmap
 
+Home security is the first multi-detector use case. Qualify audible alarm patterns for private alerts and possible road collisions for optional outdoor corroboration first. Keep drone monitoring as the regression baseline. See [detectors and alert routing](docs/detectors-and-alerts.md).
+
 Start with one microphone. If your Linux host can already read an authorized audio input, you can [run the station](docs/installation.md) with a compatible local Qwen runtime and inspect advisories in dry-run mode. No fleet account, subscription, radio or dedicated sensor is required. A camera or doorbell must expose a compatible audio path. Field accuracy and range remain unverified.
 
 ## What you can build with Mesh-Alert
@@ -33,16 +35,19 @@ Do not infer accuracy from synthetic tests. Keep recordings and local configurat
 
 ### Phase 2 · Connect existing devices and evaluate nearby observations
 
-All stages from M6 onward are planned. Preserve standalone monitoring and the MIT base. Follow the [network protocol](docs/unified-mesh.md) and [SDK contract](docs/architecture.md#oem-audio-ingest-sdk). M6 and SDK work can begin from M0 in parallel with M1–M5. Run M6 → M7 → M8 in order. M9 also requires M4, M6b and approval for field work.
+All stages from M6 onward are planned. Preserve standalone monitoring and the MIT base. Follow the [network protocol](docs/unified-mesh.md) and [SDK contract](docs/architecture.md#oem-audio-ingest-sdk). M6 and SDK work can begin from M0 in parallel with M1–M5. After M6 run M7 and M6c in parallel. M8 requires M7 and M6d. M9 requires M4, M6b, M6e, M8 and approval for field work. Local detector evaluation can proceed without a backend.
 
 | Stage | Owner | Exit criteria |
 |---|---|---|
-| M6 Station events | Capture maintainer | Version event records. Test restart identity, dropped clips, clock steps and missing timing data. Verify export contains no audio. |
+| M6 Station events | Capture maintainer | Version class, detector and policy fields. Give simultaneous classes distinct event identities. Test restart identity, dropped clips, clock steps and missing timing data. Verify export contains no audio. |
 | M6a SDK reference | SDK maintainer | From M0, publish a versioned interface, adapter example and generated vectors. Require exact PCM parity for native input, declared tolerances for conversion, and all lifecycle, gap and overload cases passing. |
 | M6b Device timing | OEM integration lead | After M6 and M6a, qualify five physical device families against a common reference. Publish model, firmware, capture path, resource use and timing bounds. Exclude unqualified paths. |
+| M6c Detector registry | Station lead | After M6 and M6a reference, replay alarm cadence and impact fixtures through one capture stream. Require exact expected per-class decisions across overlaps, gaps, unknown input and detector timeouts. Preserve drone-only output and enforce frozen resource limits. |
+| M6d Notification policy | Privacy reviewer | After M6c, exercise every scope and priority against the [routing matrix](docs/detectors-and-alerts.md). Require exact recipient sets and delivery counts, zero private exports, no unauthorized interruption and no scope increase on retry, outage or acknowledgment. |
+| M6e Detector qualification | Independent evaluator | After M6d, pass the [replay and outage protocol](docs/detectors-and-alerts.md#qualification-protocol) per class and device profile. Block unmeasured combinations. |
 | M7 Collection | Backend maintainer | Authenticate stations. Reject spoofed identities and invalid records. Deduplicate retries across collector restarts. Bound the offline queue and count losses. |
-| M8 Correlation | Verification lead | Pass all synthetic cases in the protocol. Show that backend failure leaves local decisions unchanged. |
-| M9 Field evaluation | Site operators | Complete M4 and M8. Measure timing error and compare local and network results on the same held-out sessions. Publish sanitized results and limitations before requesting deployment approval. |
+| M8 Correlation | Verification lead | Pass all synthetic cases including cross-class isolation, replay and rate limits. Show that backend failure leaves local decisions unchanged. |
+| M9 Field evaluation | Site operators | Apply all M9 prerequisites above. Run a consented, non-dispatch shadow evaluation. Measure timing error and compare local and network results on the same held-out sessions. Publish sanitized results and limitations before requesting deployment approval. |
 
 **M6a packaging check.** Publish the interface and generated conformance vectors here. The SDK maintainer must build the separately versioned package outside the public tree. Verify the public checkout contains no private binaries, build references or credentials. Test the same vectors against both the reference adapter and the packaged SDK.
 
@@ -50,7 +55,7 @@ All stages from M6 onward are planned. Preserve standalone monitoring and the MI
 
 ### Phase 3 · Verify regional and nationwide capacity
 
-M10–M12 use generated traffic only. The counts are proposed concurrent simulated sources. They establish no installed base, field accuracy or national coverage.
+M10–M12 use generated traffic only. At each scale mix simultaneous classes with prohibited household submissions. Require zero unauthorized deliveries and no household events in summaries. The counts are proposed concurrent simulated sources. They establish no installed base, field accuracy or national coverage.
 
 | Gate | Entry | Accountable role | Required evidence |
 |---|---|---|---|
@@ -64,7 +69,7 @@ M13 can proceed alongside capacity testing. M14 brings the two tracks together.
 
 | Gate | Entry | Accountable role | Required evidence |
 |---|---|---|---|
-| M13 OEM integration | M6b, M8 | Independent integrator | Build a clean host application from the SDK package and guide without editing SDK internals. Pass conformance, upgrade and rollback on target hardware. Record integration time and dependencies. |
+| M13 OEM integration | M6b, M6e, M8 | Independent integrator | Build a clean host application from the SDK package and guide without editing SDK internals. Pass conformance, upgrade and rollback on target hardware. Record integration time and dependencies. |
 | M14 Fleet pilot | M5, M9, M12, M13 | Pilot lead | Obtain human approval before rollout. Run a limited opt-in multi-region pilot. Meet frozen field and reliability targets, demonstrate withdrawal and rollback, and obtain independent review before requesting expansion. |
 
 **M13 integration check.** An independent device team must complete setup from the versioned package, compatibility matrix and guide. Record time to first valid advisory against a budget agreed before testing. Confirm local operation with no service credentials, reject unsupported firmware profiles and reproduce rollback without changing the host capture API.

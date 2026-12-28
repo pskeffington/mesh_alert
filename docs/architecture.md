@@ -88,3 +88,24 @@ For M6b, measure capture offset against a shared reference under idle, load, rec
 ## Proposed fleet boundaries
 
 OEM host → local SDK and classifier → optional metadata exporter → regional collector → national coverage summaries. The [network design](unified-mesh.md) defines the reverse policy path and failure behavior. Existing loopback and private-LAN inference restrictions remain in force. The SDK, exporter and fleet services are unimplemented.
+
+
+## Multi-detector home security architecture
+
+Planned path for an authorized doorbell, camera or standalone microphone. See [detector defaults, alert audiences and urgency](detectors-and-alerts.md). The current drone monitor remains the compatibility baseline.
+
+1. **Capture once.** Feed the same normalized PCM and timing descriptor to bounded local consumers. Keep the three-second ingest contract. A detector may inspect shorter sample ranges or retain bounded contiguous context across windows. Include capture buffering in latency measurements. Invalidate partial evidence on gaps, restart or source changes.
+2. **Run enabled detectors.** Register a stable detector ID, revision, supported classes, input profile, context limit, decision thresholds, cooldown and resource budget. Share compatible features only when preprocessing matches. Isolate queues, timeouts and failures. Mark overload as missing coverage. Never interpret missing inference as silence.
+3. **Decide per class.** Maintain state per physical source, session, detector and class. A transient impact and a repeating alarm need different confirmation rules. Allow simultaneous labels. Use an explicit abstention state. Do not compare uncalibrated scores across models. Merge duplicate evidence for the same source and class before notifying.
+4. **Route locally.** Apply the private audience and urgency policy before delivery. The home path works without an account, SDK, radio or collector. Keep household alerts off the existing fixed drone radio path.
+5. **Share selectively.** A separate exporter can submit eligible outdoor observations to the regional service. The collector independently enforces class, timing and enrollment rules. National coordination receives coarse aggregates only.
+
+### Distribution boundaries
+
+| Deliverable | Repository and dependency rule |
+|---|---|
+| MIT base | This tree owns the station, public contracts, reference adapters, local detector and routing interfaces, generated test vectors and documentation. Test a clean checkout without private packages or credentials. |
+| Proprietary OEM SDK | Separate private package, version, build and license. Consume the public PCM contract and run the same conformance vectors. No backend enrollment required. |
+| Proprietary nationwide backend | Separate private service and release process for enrollment, regional collection, correlation and national coordination. Consume only the approved observation contract. No dependency from the MIT station or offline SDK on this service. |
+
+Keep private code, binaries, manifests, credentials and private build references outside this repository. Record independent compatibility results for each deliverable. Third-party models and datasets retain their own terms.
